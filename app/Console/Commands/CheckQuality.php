@@ -4,41 +4,41 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Answering\AssistantVersion;
-use App\Evaluation\AnswerEvaluation;
 use App\Evaluation\QualityGate;
 use App\Evaluation\QuestionSet;
+use App\Evaluation\ReportBuilder;
 use App\Evaluation\ReportFile;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 #[Signature('eval:gate')]
-#[Description('Fail if the current version is worse than evals/thresholds.json or differs from the saved report')]
+#[Description('Measure again and fail if quality is below evals/thresholds.json or the saved reports are not true')]
 final class CheckQuality extends Command
 {
-    public function handle(QuestionSet $set, AnswerEvaluation $evaluation, QualityGate $gate, ReportFile $reports): int
+    public function handle(ReportBuilder $builder, QualityGate $gate, ReportFile $file): int
     {
-        $version = AssistantVersion::current();
-        $summary = $evaluation->summary($version, $evaluation->run($version, $set->split(QuestionSet::TEST)));
-        $limits = json_decode((string) file_get_contents(config()->string('assistant.thresholds_path')), true, flags: JSON_THROW_ON_ERROR);
+        $problems = [];
 
-        $problems = $gate->problems($summary['metrics'], $limits);
-        $saved = array_find(
-            $reports->read(QuestionSet::TEST)['versions'] ?? [],
-            fn (array $saved): bool => $saved['version'] === $version->name,
-        );
+        foreach ([QuestionSet::DEVELOPMENT, QuestionSet::TEST] as $split) {
+            $report = $builder->build($split);
 
-        // The saved report is what the quality page and the README show, so it has to be the truth.
-        if (($saved['metrics'] ?? null) !== $summary['metrics']) {
-            $problems[] = 'evals/reports/test.json is out of date: run eval:answers --split=test --write';
-        }
+            // The saved report is what the quality page and the README show.
+            if (! $file->matches($report)) {
+                $problems[] = "evals/reports/{$split}.json is not true any more. Run eval:report and look at the difference.";
+            }
 
-        foreach ($summary['metrics'] as $name => $count) {
-            $this->components->twoColumnDetail($name, "{$count['passed']}/{$count['total']}");
+            if ($split === QuestionSet::TEST) {
+                $limits = json_decode((string) file_get_contents(config()->string('assistant.thresholds_path')), true, flags: JSON_THROW_ON_ERROR);
+                array_push($problems, ...$gate->problems($report, $limits));
+            }
         }
 
         array_map($this->components->error(...), $problems);
+
+        if ($problems === []) {
+            $this->components->info('Quality is within the limits and the saved reports are true.');
+        }
 
         return $problems === [] ? self::SUCCESS : self::FAILURE;
     }

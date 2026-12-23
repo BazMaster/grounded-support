@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Answering;
 
 use App\Ai\AnswerFormat;
-use App\Models\Passage;
 use App\Support\Text;
 
 /**
@@ -14,14 +13,14 @@ use App\Support\Text;
  */
 final class CitationVerifier
 {
-    /** Part of the statement's keywords that must be in the quote, the headings or the question. */
+    /** Part of the statement's keywords that must be in the quote or its headings. */
     private const float MIN_OVERLAP = 0.5;
 
     /**
-     * @param  array<string, mixed>  $draft one statement from the model
+     * @param  array<string, mixed>  $draft  one statement from the model
      * @return Statement|string the checked statement, or the reason why it failed
      */
-    public function verify(array $draft, Evidence $evidence, string $question, CitationCheck $check): Statement|string
+    public function verify(array $draft, Evidence $evidence, CitationCheck $check): Statement|string
     {
         $text = is_string($draft['text'] ?? null) ? trim($draft['text']) : '';
         $source = $evidence->find(is_scalar($draft['source'] ?? null) ? (string) $draft['source'] : '');
@@ -48,47 +47,32 @@ final class CitationVerifier
             }
         }
 
-        $problem = $this->disagreement($text, $quote, $passage, $question);
-
-        if ($problem !== null && $check === CitationCheck::FullSamePassage) {
-            $quote = $this->betterSentence($text, $passage, $question);
-            $problem = $quote === null ? $problem : null;
-        }
-
-        return $problem ?? new Statement($text, new Citation($passage, (string) $quote));
-    }
-
-    /** Says why the quote does not support the statement, or null if it does. */
-    private function disagreement(string $text, string $quote, Passage $passage, string $question): ?string
-    {
-        $newNumbers = array_diff(Text::numbers($text), Text::numbers($quote.' '.$question));
+        // The question is not evidence: "Can I return it within 90 days?" must not make "90 days" true.
+        $newNumbers = array_diff(Text::numbers($text), Text::numbers($quote));
 
         if ($newNumbers !== []) {
             return 'the quote does not have the number '.implode(', ', $newNumbers);
         }
 
-        $known = "{$quote} {$passage->heading} {$passage->document->title} {$question}";
+        $newUnits = array_diff(Text::timeUnits($text), Text::timeUnits($quote));
 
-        return $this->overlap($text, $known) < self::MIN_OVERLAP ? 'the statement says something else than the quote' : null;
-    }
+        if ($newUnits !== []) {
+            return 'the quote does not speak of '.implode(', ', $newUnits);
+        }
 
-    /** The sentence of the passage that has most words of the statement and passes the same check. */
-    private function betterSentence(string $text, Passage $passage, string $question): ?string
-    {
-        $sentences = array_filter(
-            Text::sentences($passage->content),
-            fn (string $sentence): bool => $this->disagreement($text, $sentence, $passage, $question) === null,
-        );
-        usort($sentences, fn (string $a, string $b): int => $this->overlap($text, $b) <=> $this->overlap($text, $a));
-
-        return $sentences[0] ?? null;
-    }
-
-    /** Part of the keywords of the first text that are also in the second one. */
-    private function overlap(string $text, string $other): float
-    {
         $keywords = Text::keywords($text);
 
-        return $keywords === [] ? 1.0 : count(array_intersect($keywords, Text::keywords($other))) / count($keywords);
+        // "Yes." alone has nothing that can be checked.
+        if ($keywords === []) {
+            return 'the statement has no content to check';
+        }
+
+        $known = Text::keywords("{$quote} {$passage->heading} {$passage->document->title}");
+
+        if (count(array_intersect($keywords, $known)) / count($keywords) < self::MIN_OVERLAP) {
+            return 'the statement says something else than the quote';
+        }
+
+        return new Statement($text, new Citation($passage, $quote));
     }
 }

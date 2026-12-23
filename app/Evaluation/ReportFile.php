@@ -18,32 +18,22 @@ final readonly class ReportFile
     }
 
     /**
-     * @param  list<Question>  $questions
-     * @param  list<array{mode: string, recall: float, mrr: float, questions: int, k: int}>  $retrieval
-     * @param  list<array<string, mixed>>  $versions
-     * @param  list<Result>  $current  results of the current version
+     * True if the saved report has the same content. Date and hardware may differ.
+     *
+     * @param  array<string, mixed>  $report  from ReportBuilder
      */
-    public function write(string $split, array $questions, array $retrieval, array $versions, array $current): void
+    public function matches(array $report): bool
     {
-        $failed = array_values(array_filter($current, fn (Result $result): bool => ! $result->passed()));
+        $saved = array_diff_key($this->read($report['split']) ?? [], ['generated_at' => 0, 'hardware' => 0]);
 
-        $report = [
-            'generated_at' => now()->toDateString(),
-            'model' => config()->string('assistant.models.'.config()->string('assistant.provider')),
-            'hardware' => config()->string('assistant.hardware'),
-            'split' => $split,
-            'questions' => count($questions),
-            'retrieval' => $retrieval,
-            'versions' => $versions,
-            'failures' => array_map(fn (Result $result): array => [
-                'id' => $result->question->id,
-                'type' => $result->question->type,
-                'question' => $result->question->question,
-                'expected' => $result->question->expected->value,
-                'outcome' => $result->reply->outcome->value,
-                'reason' => $result->problem,
-            ], $failed),
-        ];
+        return json_encode($saved, JSON_THROW_ON_ERROR) === json_encode($report, JSON_THROW_ON_ERROR);
+    }
+
+    /** @param array<string, mixed> $report from ReportBuilder */
+    public function write(array $report): void
+    {
+        $split = $report['split'];
+        $report = ['generated_at' => now()->toDateString(), 'hardware' => config()->string('assistant.hardware'), ...$report];
 
         file_put_contents("{$this->folder}/{$split}.json", json_encode($report, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION)."\n");
         file_put_contents("{$this->folder}/{$split}.md", $this->markdown($report));
@@ -60,7 +50,7 @@ final readonly class ReportFile
             "- Hardware: {$report['hardware']}",
             "- Questions: {$report['questions']}",
             '',
-            'This file is written by `php artisan eval:answers --split='.$report['split'].' --write`. The totals are small, so one question changes a result by several points.',
+            'This file is written by `php artisan eval:report`. The totals are small, so one question changes a result by several points.',
             '',
             '## Search',
             '',

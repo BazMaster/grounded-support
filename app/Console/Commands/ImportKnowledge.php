@@ -9,15 +9,19 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('knowledge:import')]
+#[Signature('knowledge:import {--with-raw : also keep an unfiltered copy, needed to evaluate old versions}')]
 #[Description('Rebuild the search index from the Markdown files in knowledge/')]
 final class ImportKnowledge extends Command
 {
     public function handle(KnowledgeImporter $importer): int
     {
-        $counts = $importer->import(config()->string('assistant.knowledge_path'));
+        $result = $importer->import(config()->string('assistant.knowledge_path'), (bool) $this->option('with-raw'));
 
-        $this->components->info("Imported {$counts['documents']} documents and {$counts['passages']} passages. Removed hostile text from {$counts['filtered']}.");
+        $this->components->info("Imported {$result['documents']} documents and {$result['passages']} passages.");
+
+        foreach ($result['removed'] as $passage => $text) {
+            $this->components->warn("Kept away from the model in {$passage}: {$text}");
+        }
 
         return self::SUCCESS;
     }

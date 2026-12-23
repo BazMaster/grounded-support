@@ -111,6 +111,16 @@ test('bad questions are rejected', function (mixed $question): void {
     $this->postJson('/api/ask', ['question' => $question])->assertStatus(422);
 })->with(['', 'ab', str_repeat('a', 501), [['array']]]);
 
-test('a form from another web page is rejected', function (): void {
-    $this->post('/api/ask', ['question' => 'How long can I return pots?'])->assertStatus(415);
-});
+test('a request that another web page can send without permission is rejected', function (string $type): void {
+    $this->call('POST', '/api/ask', server: ['CONTENT_TYPE' => $type], content: '{"question":"How long can I return pots?"}')->assertStatus(415);
+})->with(['application/x-www-form-urlencoded', 'text/plain', 'text/plain; a=/json', '']);
+
+test('the question itself is not evidence', function (string $question, string $statement): void {
+    modelReturns(['result' => 'answer', 'statements' => [['source' => '1.1', 'text' => $statement]]]);
+
+    $this->postJson('/api/ask', ['question' => $question])->assertJson(['outcome' => 'refuse']);
+})->with([
+    ['Can I return pots within 90 days?', 'You can return pots within 90 days.'],
+    ['Do you sell fresh cut flowers?', 'Yes, we sell fresh cut flowers.'],
+    ['Can I return pots?', 'Yes.'],
+]);

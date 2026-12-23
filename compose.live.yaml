@@ -6,10 +6,14 @@ services:
       ASSISTANT_MODE: live
       ASSISTANT_PROVIDER: ${ASSISTANT_PROVIDER:-ollama}
       OLLAMA_URL: http://ollama:11434
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:2b}
       PAID_PROVIDER_ENABLED: ${PAID_PROVIDER_ENABLED:-false}
       PAID_MONTHLY_LIMIT_USD: ${PAID_MONTHLY_LIMIT_USD:-1.00}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    # The first start computes vectors for all documents.
+    healthcheck:
+      start_period: 900s
     depends_on:
       ollama:
         condition: service_healthy
@@ -17,7 +21,7 @@ services:
   ollama:
     image: ollama/ollama:latest
     environment:
-      OLLAMA_MODELS_TO_PULL: embeddinggemma:300m ${OLLAMA_MODEL:-llama3.2:3b}
+      OLLAMA_MODELS_TO_PULL: embeddinggemma:300m ${OLLAMA_MODEL:-qwen3.5:2b}
       OLLAMA_NUM_PARALLEL: "1"
       OLLAMA_KEEP_ALIVE: 30m
     volumes:

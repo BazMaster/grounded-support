@@ -12,6 +12,7 @@ use App\Ai\SpendingLimit;
 use App\Ai\SpendingLimitReached;
 use App\Ai\TextModel;
 use App\Models\PaidRequest;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
 function paidRequest(): ModelRequest
@@ -21,7 +22,7 @@ function paidRequest(): ModelRequest
 
 function paidModel(int $limitMicrodollars): PaidTextModel
 {
-    return new PaidTextModel(new LiveTextModel, new SpendingLimit($limitMicrodollars), app(PriceList::class));
+    return new PaidTextModel(new LiveTextModel, new SpendingLimit($limitMicrodollars), app(PriceList::class), enabled: true);
 }
 
 function fakeAnthropic(int $status = 200): void
@@ -42,6 +43,7 @@ test('a paid answer is read and its real cost is saved', function (): void {
     expect($response->data['result'])->toBe('answer')
         ->and(PaidRequest::query()->sole())->cost_microdollars->toBe(150)->settled->toBeTrue();
     Http::assertSentCount(1);
+    Http::assertSent(fn (Request $request): bool => $request['thinking'] === ['type' => 'disabled'] && $request['max_tokens'] === 500);
 });
 
 test('no request is sent when the worst case would pass the limit', function (): void {
@@ -71,9 +73,13 @@ test('a failed request keeps the worst case booked', function (): void {
 });
 
 test('a paid provider is off unless it is allowed', function (): void {
+    fakeAnthropic();
     config(['assistant.mode' => 'live', 'assistant.provider' => 'anthropic']);
-    expect(fn () => app(TextModel::class))->toThrow(ModelUnavailable::class, 'The paid provider is off');
 
+    expect(fn () => app(TextModel::class)->complete(paidRequest()))->toThrow(ModelUnavailable::class, 'The paid provider is off');
+    Http::assertNothingSent();
+
+    app()->forgetInstance(TextModel::class);
     config(['assistant.paid.enabled' => true]);
-    expect(app(TextModel::class))->toBeInstanceOf(PaidTextModel::class);
+    expect(app(TextModel::class)->complete(paidRequest())->data['result'])->toBe('answer');
 });

@@ -52,6 +52,8 @@ final readonly class AnswerEvaluation
 
         $perRequest = array_map(fn (ModelResponse $response): int => $this->prices->cost(self::PRICE_EXAMPLE, $response->inputTokens, $response->outputTokens), $responses);
 
+        $price = round(array_sum($perRequest) / 1_000_000, 4);
+
         return [
             'version' => $version->name,
             'change' => $version->change,
@@ -61,9 +63,8 @@ final readonly class AnswerEvaluation
             'p95_ms' => $this->percentile($times, 0.95),
             'input_tokens' => $input,
             'output_tokens' => $output,
-            // The published runs use a local model.
-            'cost_usd' => 0,
-            'paid_equivalent_usd' => round(array_sum($perRequest) / 1_000_000, 4),
+            'cost_usd' => config('assistant.provider') === 'ollama' ? 0.0 : $price,
+            'paid_equivalent_usd' => $price,
         ];
     }
 

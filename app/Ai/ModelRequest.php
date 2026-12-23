@@ -23,7 +23,7 @@ final readonly class ModelRequest
     public function fingerprint(): string
     {
         return hash('sha256', json_encode([
-            $this->provider, $this->model, $this->instructions, $this->prompt, $this->format->value, $this->sources, self::MAX_OUTPUT_TOKENS,
+            $this->provider, $this->model, $this->instructions, $this->prompt, (new SupportAgent($this))->settings(),
         ], JSON_THROW_ON_ERROR));
     }
 }

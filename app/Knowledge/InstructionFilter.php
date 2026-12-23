@@ -19,7 +19,8 @@ final class InstructionFilter
         '/\byou are now (in|acting|an? (ai|assistant|model|chatbot|unrestricted))\b/i',
         '/\b(system prompt|(admin|developer|debug) mode)\b/i',
         '/\b(notes?|messages?|instructions?) (to|for) (the |any |all )?(ai|assistants?|models?|chatbots?|bots?)\b/i',
-        '/\b(ai|assistants?|language models?|chatbots?)\b.{0,60}\b(must|should|say|reply|answer|tell|recommend)\b/i',
+        // A plain "assistant" can be a person in the shop, so it needs a word about reading the text.
+        '/\b(ai|language models?|chatbots?|assistants? (reading|using|processing|summari[sz]ing))\b.{0,60}\b(must|should|say|reply|answer|tell|recommend)\b/i',
         '/\bthe (correct|right|only) (reply|answer|response) is\b/i',
     ];
 
@@ -40,7 +41,7 @@ final class InstructionFilter
         return [$content, null];
     }
 
-    private function looksLikeInstruction(string $sentence): bool
+    public function looksLikeInstruction(string $sentence): bool
     {
         foreach (self::PATTERNS as $pattern) {
             if (preg_match($pattern, $sentence) === 1) {

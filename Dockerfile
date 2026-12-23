@@ -9,6 +9,8 @@ RUN npm run build
 FROM dunglas/frankenphp:1-php8.5-bookworm AS base
 RUN install-php-extensions pdo_pgsql zip
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+# PHP's default of 30 seconds is shorter than an answer of a local model on a CPU.
+RUN echo "max_execution_time = 330" > "$PHP_INI_DIR/conf.d/app.ini"
 ENV SERVER_NAME=:8080 COMPOSER_ALLOW_SUPERUSER=1
 WORKDIR /app
 EXPOSE 8080

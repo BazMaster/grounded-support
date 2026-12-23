@@ -12,20 +12,20 @@ return [
     // recorded: stored answers, no model needed. live: ask the model. record: ask only for what is not stored yet.
     'mode' => env('ASSISTANT_MODE', 'recorded'),
 
-    'version' => 'v7',
+    'version' => 'v6',
 
     // ollama (free, local) or anthropic (paid, off by default)
     'provider' => env('ASSISTANT_PROVIDER', 'ollama'),
 
     'models' => [
-        'ollama' => env('OLLAMA_MODEL', 'llama3.2:3b'),
+        'ollama' => env('OLLAMA_MODEL', 'qwen3.5:2b'),
         'anthropic' => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
     ],
 
     'embedding_model' => 'embeddinggemma:300m',
 
     'paid' => [
-        'enabled' => (bool) env('PAID_PROVIDER_ENABLED', false),
+        'enabled' => filter_var(env('PAID_PROVIDER_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
         'monthly_limit_usd' => (float) env('PAID_MONTHLY_LIMIT_USD', 1.0),
         // US dollars per million tokens, from https://platform.claude.com/docs/en/about-claude/pricing on 2026-12-23
         'prices' => [
@@ -37,7 +37,7 @@ return [
     ],
 
     // Host names (regular expressions) that this app answers to.
-    'allowed_hosts' => explode(',', (string) env('ALLOWED_HOSTS', '^localhost$,^127\.0\.0\.1$')),
+    'allowed_hosts' => explode(',', (string) (env('ALLOWED_HOSTS') ?: '^localhost$,^127\.0\.0\.1$')),
 
     'knowledge_path' => base_path('knowledge'),
     'dataset_path' => base_path('evals/dataset.jsonl'),
@@ -47,7 +47,7 @@ return [
     'hardware' => env('EVAL_HARDWARE', 'not stated'),
     'recordings_path' => env('RECORDINGS_PATH', base_path('evals/recordings')),
 
-    // Each version changes one thing, so the reports show what that thing did.
+    // Each version changes one part, so the reports show what that part did.
     'versions' => [
         'v1' => [
             'change' => 'Baseline: keyword search, the model names a passage, the code checks only that it exists',
@@ -95,20 +95,11 @@ return [
             'passages' => 5,
         ],
         'v6' => [
-            'change' => 'The prompt says that "we do not offer this" is an answer, and asks for full sentences',
+            'change' => 'New prompt: "we do not offer this" is also an answer; statements are full sentences',
             'search' => SearchMode::Hybrid,
             'corpus' => Corpus::Clean,
             'format' => AnswerFormat::SentenceNumber,
             'check' => CitationCheck::Full,
-            'prompt' => 'negatives',
-            'passages' => 5,
-        ],
-        'v7' => [
-            'change' => 'If the cited sentence does not fit, the code looks for one that does in the same passage',
-            'search' => SearchMode::Hybrid,
-            'corpus' => Corpus::Clean,
-            'format' => AnswerFormat::SentenceNumber,
-            'check' => CitationCheck::FullSamePassage,
             'prompt' => 'negatives',
             'passages' => 5,
         ],

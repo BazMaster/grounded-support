@@ -20,6 +20,7 @@ services:
       DB_USERNAME: grounded
       DB_PASSWORD: grounded
       ASSISTANT_MODE: recorded
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
     depends_on:
       db:
         condition: service_healthy
@@ -40,7 +41,7 @@ services:
     volumes:
       - db-data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U grounded -d grounded"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U grounded -d grounded"]
       interval: 3s
       timeout: 3s
       retries: 20

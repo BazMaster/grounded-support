@@ -22,3 +22,7 @@ test('two sections cannot share a key', function (): void {
 test('a document without a title is rejected', function (): void {
     (new MarkdownReader)->read('a', 'Just text');
 })->throws(InvalidArgumentException::class);
+
+test('a section that does not fit into the prompt is rejected', function (): void {
+    (new MarkdownReader)->read('a', "---\ntitle: A\n---\n## Long\n\n".str_repeat('word ', 500));
+})->throws(InvalidArgumentException::class, 'too long');
