@@ -1,0 +1,61 @@
+# Development: source code is mounted, dependencies live in Docker volumes.
+#   docker compose -f compose.dev.yaml up -d
+name: grounded-support-dev
+
+services:
+  php:
+    build:
+      context: .
+      target: dev
+    image: grounded-support:dev
+    ports:
+      - "127.0.0.1:8141:8080"
+    volumes:
+      - .:/app
+      - vendor:/app/vendor
+      - composer-cache:/root/.composer/cache
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_DATABASE: grounded
+      DB_USERNAME: grounded
+      DB_PASSWORD: grounded
+      ASSISTANT_MODE: ${ASSISTANT_MODE:-recorded}
+      OLLAMA_URL: http://ollama:11434
+    depends_on:
+      db:
+        condition: service_healthy
+
+  node:
+    image: node:24-bookworm-slim
+    working_dir: /app/frontend
+    command: ["sleep", "infinity"]
+    ports:
+      - "127.0.0.1:8142:5173"
+    volumes:
+      - .:/app
+      - node-modules:/app/frontend/node_modules
+
+  db:
+    extends:
+      file: compose.yaml
+      service: db
+    volumes:
+      - ./docker/create-test-database.sql:/docker-entrypoint-initdb.d/test.sql:ro
+
+  # Started only when needed: docker compose -f compose.dev.yaml --profile live up -d
+  ollama:
+    profiles: [live]
+    extends:
+      file: compose.live.yaml
+      service: ollama
+
+volumes:
+  vendor:
+  composer-cache:
+  node-modules:
+  db-data:
+  ollama-models:

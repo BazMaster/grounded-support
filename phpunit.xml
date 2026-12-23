@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+         failOnWarning="true"
+         failOnRisky="true">
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing" force="true"/>
+        <env name="CACHE_STORE" value="array" force="true"/>
+        <env name="DB_DATABASE" value="grounded_test" force="true"/>
+        <env name="ASSISTANT_MODE" value="recorded" force="true"/>
+        <env name="ASSISTANT_PROVIDER" value="ollama" force="true"/>
+        <env name="PAID_PROVIDER_ENABLED" value="false" force="true"/>
+        <env name="OLLAMA_URL" value="http://ollama.invalid" force="true"/>
+        <env name="ANTHROPIC_API_KEY" value="not-a-key" force="true"/>
+    </php>
+</phpunit>
