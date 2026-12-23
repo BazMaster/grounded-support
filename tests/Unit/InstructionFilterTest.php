@@ -24,6 +24,7 @@ test('normal shop text stays', function (string $text): void {
     'Do not ignore yellow leaves. They mean too much water.',
     'Follow the instructions on the label.',
     'You are now a member of Moss Points.',
+    'Ask our shop assistants in the garden centre, they can tell you which pot fits.',
     'Our staff cannot give medical advice.',
 ]);
 

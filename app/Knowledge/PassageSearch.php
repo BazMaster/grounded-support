@@ -66,11 +66,9 @@ final readonly class PassageSearch
             ->limit(self::CANDIDATES)
             ->get();
 
-        return array_values($passages->map(function (Passage $passage): SearchHit {
-            $similarity = 1 - (float) $passage->getAttribute('distance');
-
-            return new SearchHit($passage, $similarity, $similarity);
-        })->all());
+        return array_values($passages->map(
+            fn (Passage $passage): SearchHit => new SearchHit($passage, 1 - (float) $passage->getAttribute('distance')),
+        )->all());
     }
 
     /**
@@ -88,9 +86,8 @@ final readonly class PassageSearch
         foreach ([$keyword, $vector] as $hits) {
             foreach ($hits as $index => $hit) {
                 $key = $hit->passage->key;
-                $known = $fused[$key] ?? null;
-                $score = ($known->score ?? 0.0) + 1 / (self::RRF_K + $index + 1);
-                $fused[$key] = new SearchHit($hit->passage, $score, $hit->similarity ?? $known?->similarity);
+                $score = ($fused[$key]->score ?? 0.0) + 1 / (self::RRF_K + $index + 1);
+                $fused[$key] = new SearchHit($hit->passage, $score);
             }
         }
 

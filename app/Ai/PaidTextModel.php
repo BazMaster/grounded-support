@@ -14,10 +14,15 @@ final readonly class PaidTextModel implements TextModel
         private TextModel $model,
         private SpendingLimit $limit,
         private PriceList $prices,
+        private bool $enabled,
     ) {}
 
     public function complete(ModelRequest $request): ModelResponse
     {
+        if (! $this->enabled) {
+            throw new ModelUnavailable('The paid provider is off. Set PAID_PROVIDER_ENABLED=true to allow paid requests.');
+        }
+
         // A token is at least one byte, so the number of bytes is never too low.
         $mostInputTokens = strlen($request->instructions) + strlen($request->prompt) + self::EXTRA_INPUT_TOKENS;
         $worstCase = $this->prices->cost($request->model, $mostInputTokens, ModelRequest::MAX_OUTPUT_TOKENS);

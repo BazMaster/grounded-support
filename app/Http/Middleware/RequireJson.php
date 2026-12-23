@@ -17,8 +17,16 @@ final class RequireJson
     /** @param Closure(Request): Response $next */
     public function handle(Request $request, Closure $next): Response
     {
-        abort_if($request->isMethod('POST') && ! $request->isJson(), 415, 'Send JSON.');
+        abort_if($request->isMethod('POST') && ! $this->isJson($request), 415, 'Send JSON.');
 
         return $next($request);
+    }
+
+    /** Laravel's own isJson() also accepts "text/plain; a=/json", which other pages can send. */
+    private function isJson(Request $request): bool
+    {
+        $type = explode(';', (string) $request->header('Content-Type'))[0];
+
+        return strtolower(trim($type)) === 'application/json';
     }
 }

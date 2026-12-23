@@ -21,6 +21,16 @@ test('numbers are written in one way', function (): void {
     expect(Text::numbers('Two pots for 4,90 or 11.50 euros, open 9:00'))->toBe(['2', '4.9', '11.5', '9:00']);
 });
 
+test('a thousands separator is not a decimal point', function (): void {
+    expect(Text::numbers('1,000 euros'))->toBe(['1000'])
+        ->and(Text::numbers('1 euro'))->toBe(['1'])
+        ->and(Text::numbers('4,900 and 4,90'))->toBe(['4900', '4.9']);
+});
+
+test('"one" is a number only before a unit', function (): void {
+    expect(Text::numbers('One of them, within one day'))->toBe(['1']);
+});
+
 test('keywords ignore endings and common words', function (): void {
     expect(Text::keywords('The returned items'))->toBe(['retur', 'item'])
         ->and(Text::keywords('Returns'))->toBe(['retur'])

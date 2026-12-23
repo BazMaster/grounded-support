@@ -19,7 +19,8 @@ ask() {
 
 expect "page" '<div id="app">' "$base/"
 expect "status" '"mode":"recorded"' "$base/api/status"
-ask "answer with a source" 'gift-cards#validity' 'How long does a gift card stay valid?'
+ask "answer" '"outcome":"answer"' 'How long do I have to return an unused pot?'
+ask "source of the answer" 'returns#return-window' 'How long do I have to return an unused pot?'
 ask "refusal" '"outcome":"refuse"' 'Are there jobs open at Quillmoss right now?'
 ask "question without a recording" '"outcome":"not_recorded"' 'Tell me about pots please'
 expect "document" 'Validity' "$base/api/documents/gift-cards"

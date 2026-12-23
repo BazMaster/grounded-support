@@ -6,6 +6,14 @@ namespace App\Support;
 
 final class Text
 {
+    private const array NUMBER_WORDS = [
+        'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6, 'seven' => 7, 'eight' => 8, 'nine' => 9,
+        'ten' => 10, 'eleven' => 11, 'twelve' => 12, 'thirteen' => 13, 'fourteen' => 14, 'fifteen' => 15,
+        'sixteen' => 16, 'seventeen' => 17, 'eighteen' => 18, 'nineteen' => 19, 'twenty' => 20, 'thirty' => 30,
+        'forty' => 40, 'fifty' => 50, 'sixty' => 60, 'seventy' => 70, 'eighty' => 80, 'ninety' => 90,
+        'hundred' => 100, 'thousand' => 1000,
+    ];
+
     /**
      * Makes two texts comparable: same case, spaces, quotation marks and dashes.
      */
@@ -33,24 +41,34 @@ final class Text
     }
 
     /**
-     * Numbers in the text, digits and small number words, written in one way: "4,90" and "4.90" are equal.
+     * Numbers in the text, digits and number words, written in one way: "4,90" and "4.90" are equal.
+     * "One" is a number only before a unit, because it is mostly used in other ways ("this one").
      *
      * @return list<string>
      */
     public static function numbers(string $text): array
     {
-        $words = [
-            'two' => '2', 'three' => '3', 'four' => '4', 'five' => '5', 'six' => '6', 'seven' => '7',
-            'eight' => '8', 'nine' => '9', 'ten' => '10', 'twelve' => '12', 'fourteen' => '14', 'thirty' => '30',
-        ];
+        $text = (string) preg_replace('/\bone(?= (minute|hour|day|week|month|year|euro)\b)/', '1', self::normalise($text));
         $text = (string) preg_replace_callback(
-            '/\b('.implode('|', array_keys($words)).')\b/',
-            fn (array $match): string => $words[$match[1]],
-            self::normalise($text),
+            '/\b('.implode('|', array_keys(self::NUMBER_WORDS)).')\b/',
+            fn (array $match): string => (string) self::NUMBER_WORDS[$match[1]],
+            $text,
         );
         preg_match_all('/\d+(?:[.,:]\d+)*/', $text, $matches);
 
         return array_values(array_unique(array_map(self::canonicalNumber(...), $matches[0])));
+    }
+
+    /**
+     * Units of time in the text, so that "30 days" and "30 years" are different.
+     *
+     * @return list<string>
+     */
+    public static function timeUnits(string $text): array
+    {
+        preg_match_all('/(?<!\p{L})(minute|hour|day|week|month|year)s?(?!\p{L})/u', self::normalise($text), $matches);
+
+        return array_values(array_unique($matches[1]));
     }
 
     /**
@@ -72,6 +90,8 @@ final class Text
 
     private static function canonicalNumber(string $number): string
     {
+        // "1,000" is a thousand, "4,90" is a price.
+        $number = (string) preg_replace('/,(?=\d{3}(?!\d))/', '', $number);
         $number = str_replace(',', '.', $number);
 
         return str_contains($number, '.') ? rtrim(rtrim($number, '0'), '.') : $number;

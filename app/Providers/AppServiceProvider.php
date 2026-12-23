@@ -8,7 +8,6 @@ use App\Ai\Embedder;
 use App\Ai\EmbeddingGemma;
 use App\Ai\LiveEmbeddingSource;
 use App\Ai\LiveTextModel;
-use App\Ai\ModelUnavailable;
 use App\Ai\PaidTextModel;
 use App\Ai\PriceList;
 use App\Ai\RecordedEmbeddingSource;
@@ -62,18 +61,14 @@ final class AppServiceProvider extends ServiceProvider
 
         return match ($provider) {
             'ollama' => new LiveTextModel,
-            'anthropic' => $this->paidTextModel(),
+            'anthropic' => new PaidTextModel(
+                new LiveTextModel,
+                $this->app->make(SpendingLimit::class),
+                $this->app->make(PriceList::class),
+                config()->boolean('assistant.paid.enabled'),
+            ),
             default => throw new InvalidArgumentException("Unknown provider: {$provider}."),
         };
-    }
-
-    private function paidTextModel(): TextModel
-    {
-        if (! config()->boolean('assistant.paid.enabled')) {
-            throw new ModelUnavailable('The paid provider is off. Set PAID_PROVIDER_ENABLED=true to allow paid requests.');
-        }
-
-        return new PaidTextModel(new LiveTextModel, $this->app->make(SpendingLimit::class), $this->app->make(PriceList::class));
     }
 
     private function embedder(): Embedder

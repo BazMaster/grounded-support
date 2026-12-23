@@ -13,7 +13,7 @@ const RETURNS = 'You can return unused pots within 30 days of delivery. Return s
 
 function verify(array $draft, AnswerFormat $format = AnswerFormat::Quote, CitationCheck $check = CitationCheck::Full): Statement|string
 {
-    return (new CitationVerifier)->verify($draft, new Evidence([passage(RETURNS)], $format), 'How long can I return a pot?', $check);
+    return (new CitationVerifier)->verify($draft, new Evidence([passage(RETURNS)], $format), $check);
 }
 
 test('a statement with an exact quote passes', function (): void {
@@ -31,6 +31,10 @@ test('a bad statement fails', function (array $draft, string $reason): void {
     'unknown passage' => [['source' => '9', 'text' => 'You have 30 days.', 'quote' => 'within 30 days of delivery'], 'the cited source was not given to the model'],
     'other topic' => [['source' => '1', 'text' => 'Our founder loves mountain bicycles and jazz.', 'quote' => 'within 30 days of delivery'], 'the statement says something else than the quote'],
     'no quote' => [['source' => '1', 'text' => 'You have 30 days.'], 'the quote is not in the cited passage'],
+    'number in words' => [['source' => '1', 'text' => 'You can return pots within ninety days.', 'quote' => 'within 30 days of delivery'], 'the quote does not have the number 90'],
+    'one day' => [['source' => '1', 'text' => 'You can return pots within one day of delivery.', 'quote' => 'within 30 days of delivery'], 'the quote does not have the number 1'],
+    'other unit' => [['source' => '1', 'text' => 'You can return pots within 30 years.', 'quote' => 'within 30 days of delivery'], 'the quote does not speak of year'],
+    'only yes' => [['source' => '1', 'text' => 'Yes.', 'quote' => 'within 30 days of delivery'], 'the statement has no content to check'],
     'wrong types' => [['source' => ['1'], 'text' => ['x']], 'the statement is empty'],
 ]);
 
@@ -43,16 +47,6 @@ test('with sentence numbers the code takes the quote from the passage', function
 test('with sentence numbers a number from another sentence fails', function (): void {
     expect(verify(['source' => '1.2', 'text' => 'You can return pots within 30 days.'], AnswerFormat::SentenceNumber))
         ->toBe('the quote does not have the number 30');
-});
-
-test('a neighbour sentence of the same passage can replace a wrong number, but only if it fits', function (): void {
-    $draft = fn (string $text): array => ['source' => '1.2', 'text' => $text];
-
-    $statement = verify($draft('You can return pots within 30 days.'), AnswerFormat::SentenceNumber, CitationCheck::FullSamePassage);
-
-    expect($statement->citation->quote)->toBe('You can return unused pots within 30 days of delivery.')
-        ->and(verify($draft('You can return pots within 60 days.'), AnswerFormat::SentenceNumber, CitationCheck::FullSamePassage))
-        ->toBe('the quote does not have the number 60');
 });
 
 test('a citation cannot be created with text that is not in the passage', function (string $quote): void {

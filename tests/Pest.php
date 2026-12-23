@@ -27,9 +27,12 @@ function importDocuments(array $bodies): void
         file_put_contents("{$folder}/{$slug}.md", "---\ntitle: ".ucfirst($slug)."\n---\n{$body}\n");
     }
 
-    app(KnowledgeImporter::class)->import($folder);
-    array_map(unlink(...), glob($folder.'/*'));
-    rmdir($folder);
+    try {
+        app(KnowledgeImporter::class)->import($folder, withRaw: true);
+    } finally {
+        array_map(unlink(...), glob($folder.'/*'));
+        rmdir($folder);
+    }
 }
 
 /** Replaces the language model with one that always returns this JSON. */

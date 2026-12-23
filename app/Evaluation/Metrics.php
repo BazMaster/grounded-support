@@ -20,7 +20,7 @@ final class Metrics
         $passed = fn (Result $result): bool => $result->passed();
 
         $answerable = array_filter($results, $expects(Outcome::Answer));
-        $answered = array_filter($answerable, fn (Result $result): bool => $result->reply->outcome === Outcome::Answer);
+        $answered = array_filter($results, fn (Result $result): bool => $result->reply->outcome === Outcome::Answer);
 
         return [
             'answer_accuracy' => $this->count($answerable, $passed),

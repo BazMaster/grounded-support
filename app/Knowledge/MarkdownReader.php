@@ -13,6 +13,9 @@ use InvalidArgumentException;
  */
 final class MarkdownReader
 {
+    /** Five sections of this size, the instructions and the answer fit into the model's 4096 tokens. */
+    private const int MAX_SECTION_LENGTH = 2_000;
+
     public function read(string $slug, string $markdown): SourceDocument
     {
         $markdown = str_replace("\r\n", "\n", $markdown);
@@ -53,6 +56,10 @@ final class MarkdownReader
 
             if ($content === '') {
                 continue;
+            }
+
+            if (mb_strlen($content) > self::MAX_SECTION_LENGTH) {
+                throw new InvalidArgumentException("The section \"{$heading}\" in {$slug} is too long. Split it with ## headings.");
             }
 
             $key = $slug.'#'.Str::slug($heading);

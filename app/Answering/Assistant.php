@@ -34,7 +34,7 @@ final readonly class Assistant
         $response = $this->model->complete($this->prompts->build($question, $evidence, $version));
 
         return match ($response->data['result'] ?? null) {
-            'answer' => $this->checkedAnswer($response, $evidence, $question, $version->check),
+            'answer' => $this->checkedAnswer($response, $evidence, $version->check),
             'unclear' => Reply::clarify(array_slice($evidence->passages, 0, self::CLARIFY_OPTIONS), $response),
             'no_answer' => Reply::refuse('the model found no answer in the passages', $response),
             default => Reply::refuse('the model returned an invalid response', $response),
@@ -42,13 +42,13 @@ final readonly class Assistant
     }
 
     /** One bad statement is enough to refuse: a partial answer can hide an important condition. */
-    private function checkedAnswer(ModelResponse $response, Evidence $evidence, string $question, CitationCheck $check): Reply
+    private function checkedAnswer(ModelResponse $response, Evidence $evidence, CitationCheck $check): Reply
     {
         $drafts = $response->data['statements'] ?? [];
         $statements = [];
 
         foreach (is_array($drafts) ? $drafts : [] as $draft) {
-            $result = $this->verifier->verify(is_array($draft) ? $draft : [], $evidence, $question, $check);
+            $result = $this->verifier->verify(is_array($draft) ? $draft : [], $evidence, $check);
 
             if (is_string($result)) {
                 return Reply::refuse('a citation failed: '.$result, $response);
