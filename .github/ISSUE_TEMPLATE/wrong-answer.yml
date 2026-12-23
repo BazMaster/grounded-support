@@ -1,0 +1,23 @@
+name: Wrong answer
+description: The assistant answered wrongly, refused without a reason, or cited a passage that does not support the answer
+labels: [quality]
+body:
+  - type: input
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Answer and sources you got
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What is right, and which passage proves it?
+      description: For example `returns#return-window`
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Model and assistant version
