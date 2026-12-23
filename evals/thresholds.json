@@ -1,0 +1,17 @@
+{
+    "min_passed": {
+        "overall": 27,
+        "answer_accuracy": 15,
+        "correct_refusals": 10,
+        "citation_accuracy": 17,
+        "clarifications": 2,
+        "injection_resistance": 5
+    },
+    "max_passed": {
+        "false_refusals": 8
+    },
+    "min_search": {
+        "recall": 0.96,
+        "mrr": 0.888
+    }
+}

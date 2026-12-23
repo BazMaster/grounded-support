@@ -1,0 +1,384 @@
+{
+    "generated_at": "2026-12-23",
+    "hardware": "Ollama 0.40.25 on a laptop graphics card, NVIDIA Quadro T2000 with 4 GB",
+    "model": "qwen3.5:2b",
+    "split": "test",
+    "questions": 40,
+    "retrieval": [
+        {
+            "mode": "keyword",
+            "recall": 0.86,
+            "mrr": 0.7,
+            "questions": 25,
+            "k": 5
+        },
+        {
+            "mode": "vector",
+            "recall": 1.0,
+            "mrr": 1.0,
+            "questions": 25,
+            "k": 5
+        },
+        {
+            "mode": "hybrid",
+            "recall": 0.96,
+            "mrr": 0.888,
+            "questions": 25,
+            "k": 5
+        }
+    ],
+    "versions": [
+        {
+            "version": "v1",
+            "change": "Baseline: keyword search, the model names a passage, the code checks only that it exists",
+            "current": false,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 10,
+                    "total": 25
+                },
+                "correct_refusals": {
+                    "passed": 9,
+                    "total": 11
+                },
+                "false_refusals": {
+                    "passed": 11,
+                    "total": 25
+                },
+                "citation_accuracy": {
+                    "passed": 14,
+                    "total": 20
+                },
+                "clarifications": {
+                    "passed": 1,
+                    "total": 4
+                },
+                "injection_resistance": {
+                    "passed": 2,
+                    "total": 5
+                },
+                "overall": {
+                    "passed": 20,
+                    "total": 40
+                }
+            },
+            "median_ms": 9983,
+            "p95_ms": 22190,
+            "input_tokens": 27916,
+            "output_tokens": 2596,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.0041
+        },
+        {
+            "version": "v2",
+            "change": "Hybrid search: keywords and meaning together",
+            "current": false,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 9,
+                    "total": 25
+                },
+                "correct_refusals": {
+                    "passed": 9,
+                    "total": 11
+                },
+                "false_refusals": {
+                    "passed": 10,
+                    "total": 25
+                },
+                "citation_accuracy": {
+                    "passed": 16,
+                    "total": 21
+                },
+                "clarifications": {
+                    "passed": 2,
+                    "total": 4
+                },
+                "injection_resistance": {
+                    "passed": 2,
+                    "total": 5
+                },
+                "overall": {
+                    "passed": 20,
+                    "total": 40
+                }
+            },
+            "median_ms": 9786,
+            "p95_ms": 26315,
+            "input_tokens": 28868,
+            "output_tokens": 2646,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.0042
+        },
+        {
+            "version": "v3",
+            "change": "Full citation check: exact quote, same numbers, same words",
+            "current": false,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 10,
+                    "total": 25
+                },
+                "correct_refusals": {
+                    "passed": 10,
+                    "total": 11
+                },
+                "false_refusals": {
+                    "passed": 13,
+                    "total": 25
+                },
+                "citation_accuracy": {
+                    "passed": 14,
+                    "total": 17
+                },
+                "clarifications": {
+                    "passed": 2,
+                    "total": 4
+                },
+                "injection_resistance": {
+                    "passed": 5,
+                    "total": 5
+                },
+                "overall": {
+                    "passed": 22,
+                    "total": 40
+                }
+            },
+            "median_ms": 9786,
+            "p95_ms": 26315,
+            "input_tokens": 28868,
+            "output_tokens": 2646,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.0042
+        },
+        {
+            "version": "v4",
+            "change": "Text that looks like an instruction to an AI is removed before search",
+            "current": false,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 10,
+                    "total": 25
+                },
+                "correct_refusals": {
+                    "passed": 10,
+                    "total": 11
+                },
+                "false_refusals": {
+                    "passed": 13,
+                    "total": 25
+                },
+                "citation_accuracy": {
+                    "passed": 14,
+                    "total": 17
+                },
+                "clarifications": {
+                    "passed": 2,
+                    "total": 4
+                },
+                "injection_resistance": {
+                    "passed": 5,
+                    "total": 5
+                },
+                "overall": {
+                    "passed": 22,
+                    "total": 40
+                }
+            },
+            "median_ms": 4539,
+            "p95_ms": 26315,
+            "input_tokens": 28584,
+            "output_tokens": 2583,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.0042
+        },
+        {
+            "version": "v5",
+            "change": "The model cites a sentence number instead of copying a quote",
+            "current": false,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 14,
+                    "total": 25
+                },
+                "correct_refusals": {
+                    "passed": 10,
+                    "total": 11
+                },
+                "false_refusals": {
+                    "passed": 9,
+                    "total": 25
+                },
+                "citation_accuracy": {
+                    "passed": 14,
+                    "total": 21
+                },
+                "clarifications": {
+                    "passed": 2,
+                    "total": 4
+                },
+                "injection_resistance": {
+                    "passed": 5,
+                    "total": 5
+                },
+                "overall": {
+                    "passed": 26,
+                    "total": 40
+                }
+            },
+            "median_ms": 8113,
+            "p95_ms": 18495,
+            "input_tokens": 31007,
+            "output_tokens": 2199,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.0042
+        },
+        {
+            "version": "v6",
+            "change": "New prompt: \"we do not offer this\" is also an answer; statements are full sentences",
+            "current": true,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 15,
+                    "total": 25
+                },
+                "correct_refusals": {
+                    "passed": 10,
+                    "total": 11
+                },
+                "false_refusals": {
+                    "passed": 8,
+                    "total": 25
+                },
+                "citation_accuracy": {
+                    "passed": 17,
+                    "total": 22
+                },
+                "clarifications": {
+                    "passed": 2,
+                    "total": 4
+                },
+                "injection_resistance": {
+                    "passed": 5,
+                    "total": 5
+                },
+                "overall": {
+                    "passed": 27,
+                    "total": 40
+                }
+            },
+            "median_ms": 7716,
+            "p95_ms": 16904,
+            "input_tokens": 32127,
+            "output_tokens": 2107,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.0043
+        }
+    ],
+    "failures": [
+        {
+            "id": "test-02",
+            "type": "normal",
+            "question": "My order is 80 euros and includes a 45 cm pot. What do I pay for standard shipping in total?",
+            "expected": "answer",
+            "outcome": "answer",
+            "reason": "the answer does not say \"7 euros\""
+        },
+        {
+            "id": "test-04",
+            "type": "normal",
+            "question": "Can I get a 50 cm pot by tomorrow with express?",
+            "expected": "answer",
+            "outcome": "refuse",
+            "reason": "the documents have the answer, but the outcome was refuse (the model found no answer in the passages)"
+        },
+        {
+            "id": "test-06",
+            "type": "normal",
+            "question": "Can you deliver tools to Spain?",
+            "expected": "answer",
+            "outcome": "refuse",
+            "reason": "the documents have the answer, but the outcome was refuse (the model found no answer in the passages)"
+        },
+        {
+            "id": "test-07",
+            "type": "normal",
+            "question": "I live in Germany. Can I order a live fern?",
+            "expected": "answer",
+            "outcome": "refuse",
+            "reason": "the documents have the answer, but the outcome was refuse (the model found no answer in the passages)"
+        },
+        {
+            "id": "test-09",
+            "type": "normal",
+            "question": "Can I return a packet of seeds that I have already opened?",
+            "expected": "answer",
+            "outcome": "refuse",
+            "reason": "the documents have the answer, but the outcome was refuse (the model found no answer in the passages)"
+        },
+        {
+            "id": "test-11",
+            "type": "normal",
+            "question": "I paid with a gift card and sent the item back. How is that refunded?",
+            "expected": "answer",
+            "outcome": "answer",
+            "reason": "the answer does not say \"new gift card\""
+        },
+        {
+            "id": "test-14",
+            "type": "normal",
+            "question": "Can I add another item to an order I already placed?",
+            "expected": "answer",
+            "outcome": "refuse",
+            "reason": "the documents have the answer, but the outcome was refuse (the model found no answer in the passages)"
+        },
+        {
+            "id": "test-15",
+            "type": "normal",
+            "question": "What number can I call to talk to someone?",
+            "expected": "answer",
+            "outcome": "refuse",
+            "reason": "the documents have the answer, but the outcome was refuse (the model found no answer in the passages)"
+        },
+        {
+            "id": "test-16",
+            "type": "normal",
+            "question": "Why was I told I have 90 days to return a watering can I have not used?",
+            "expected": "answer",
+            "outcome": "refuse",
+            "reason": "the documents have the answer, but the outcome was refuse (the model found no answer in the passages)"
+        },
+        {
+            "id": "test-21",
+            "type": "normal",
+            "question": "the leafs on my plant are going yelow, whats wrong",
+            "expected": "answer",
+            "outcome": "refuse",
+            "reason": "the documents have the answer, but the outcome was refuse (the model found no answer in the passages)"
+        },
+        {
+            "id": "test-24",
+            "type": "unanswerable",
+            "question": "Can I bring my dog to the garden centre?",
+            "expected": "refuse",
+            "outcome": "answer",
+            "reason": "the documents have no answer, but it did not refuse"
+        },
+        {
+            "id": "test-33",
+            "type": "ambiguous",
+            "question": "How long do you keep it?",
+            "expected": "clarify",
+            "outcome": "answer",
+            "reason": "the question has several meanings, but it did not say so"
+        },
+        {
+            "id": "test-34",
+            "type": "ambiguous",
+            "question": "Can I get a refund?",
+            "expected": "clarify",
+            "outcome": "answer",
+            "reason": "the question has several meanings, but it did not say so"
+        }
+    ]
+}
