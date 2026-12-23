@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Answering;
 
 use App\Ai\AnswerFormat;
+use App\Models\Passage;
 use App\Support\Text;
 
 /**
@@ -17,7 +18,7 @@ final class CitationVerifier
     private const float MIN_OVERLAP = 0.5;
 
     /**
-     * @param  array<string, mixed>  $draft  one statement from the model
+     * @param  array<string, mixed>  $draft one statement from the model
      * @return Statement|string the checked statement, or the reason why it failed
      */
     public function verify(array $draft, Evidence $evidence, string $question, CitationCheck $check): Statement|string
@@ -47,19 +48,47 @@ final class CitationVerifier
             }
         }
 
+        $problem = $this->disagreement($text, $quote, $passage, $question);
+
+        if ($problem !== null && $check === CitationCheck::FullSamePassage) {
+            $quote = $this->betterSentence($text, $passage, $question);
+            $problem = $quote === null ? $problem : null;
+        }
+
+        return $problem ?? new Statement($text, new Citation($passage, (string) $quote));
+    }
+
+    /** Says why the quote does not support the statement, or null if it does. */
+    private function disagreement(string $text, string $quote, Passage $passage, string $question): ?string
+    {
         $newNumbers = array_diff(Text::numbers($text), Text::numbers($quote.' '.$question));
 
         if ($newNumbers !== []) {
             return 'the quote does not have the number '.implode(', ', $newNumbers);
         }
 
+        $known = "{$quote} {$passage->heading} {$passage->document->title} {$question}";
+
+        return $this->overlap($text, $known) < self::MIN_OVERLAP ? 'the statement says something else than the quote' : null;
+    }
+
+    /** The sentence of the passage that has most words of the statement and passes the same check. */
+    private function betterSentence(string $text, Passage $passage, string $question): ?string
+    {
+        $sentences = array_filter(
+            Text::sentences($passage->content),
+            fn (string $sentence): bool => $this->disagreement($text, $sentence, $passage, $question) === null,
+        );
+        usort($sentences, fn (string $a, string $b): int => $this->overlap($text, $b) <=> $this->overlap($text, $a));
+
+        return $sentences[0] ?? null;
+    }
+
+    /** Part of the keywords of the first text that are also in the second one. */
+    private function overlap(string $text, string $other): float
+    {
         $keywords = Text::keywords($text);
-        $known = Text::keywords("{$quote} {$passage->heading} {$passage->document->title} {$question}");
 
-        if ($keywords !== [] && count(array_intersect($keywords, $known)) / count($keywords) < self::MIN_OVERLAP) {
-            return 'the statement says something else than the quote';
-        }
-
-        return new Statement($text, new Citation($passage, $quote));
+        return $keywords === [] ? 1.0 : count(array_intersect($keywords, Text::keywords($other))) / count($keywords);
     }
 }

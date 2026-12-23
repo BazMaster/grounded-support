@@ -11,4 +11,7 @@ enum CitationCheck: string
 
     /** The quote is in the passage, and the statement agrees with the quote. */
     case Full = 'full';
+
+    /** Like Full, but if the cited sentence does not fit, another sentence of the same passage may. */
+    case FullSamePassage = 'full-same-passage';
 }

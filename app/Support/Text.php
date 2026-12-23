@@ -64,7 +64,10 @@ final class Text
         $words = preg_split('/[^\p{L}\p{N}]+/u', self::normalise($text), -1, PREG_SPLIT_NO_EMPTY) ?: [];
         $words = array_filter($words, fn (string $word): bool => mb_strlen($word) > 2 && ! in_array($word, $common, true));
 
-        return array_values(array_unique(array_map(fn (string $word): string => mb_substr($word, 0, 5), $words)));
+        return array_values(array_unique(array_map(
+            fn (string $word): string => mb_substr(rtrim($word, 's'), 0, 5),
+            $words,
+        )));
     }
 
     private static function canonicalNumber(string $number): string
