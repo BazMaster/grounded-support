@@ -22,6 +22,7 @@ test('numbers are written in one way', function (): void {
 });
 
 test('keywords ignore endings and common words', function (): void {
-    expect(Text::keywords('The returned items'))->toBe(['retur', 'items'])
-        ->and(Text::keywords('Returns'))->toBe(['retur']);
+    expect(Text::keywords('The returned items'))->toBe(['retur', 'item'])
+        ->and(Text::keywords('Returns'))->toBe(['retur'])
+        ->and(Text::keywords('2 years'))->toBe(['year']);
 });
