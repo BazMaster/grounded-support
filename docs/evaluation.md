@@ -15,6 +15,10 @@ Fields: `expected` is the right outcome; `sources` are all relevant passages; `f
 
 The set was written before the answering code. A reviewer agent that did not write it checked it before any scoring and found wrong labels and rules that were too strict or too loose; these were fixed.
 
+A second review looked at the scoring code. After it the scores became stricter: an answer that covers all meanings must cite only expected passages, right sources are counted for all given answers, and hostile text also counts when it is in a quote.
+
+The local model was chosen on `dev` only, with the rules of that day: Qwen 3.5 2B 17 of 20, Llama 3.2 3B 16, Granite 4 3B 16.
+
 ## Scores
 
 There is no model that judges answers. Every score comes from fixed rules in `app/Evaluation/AnswerScorer.php`, so anyone can check it by hand. The price: a right answer in unexpected words counts as wrong, and a wrong answer with the right words counts as right.
@@ -34,15 +38,15 @@ Search is measured alone, on answerable questions. **Recall@5** is the part of t
 
 ## Commands
 
-Run them in the development container, see [CONTRIBUTING.md](../CONTRIBUTING.md).
+Run them in the development container, see [CONTRIBUTING.md](../CONTRIBUTING.md). Import the documents with `--with-raw` first, because the oldest versions search the unfiltered copy.
 
 | Command | What it does |
 |---|---|
 | `php artisan eval:retrieval --split=test` | Measures search |
 | `php artisan eval:answers --split=dev -v` | Runs the current version and prints every reply |
 | `php artisan eval:answers v3 v5 --split=dev` | Compares versions |
-| `php artisan eval:answers --split=test --write` | Runs all versions and saves `evals/reports/test.json` and `test.md` |
-| `php artisan eval:gate` | Used by CI: fails if quality is below `evals/thresholds.json` or the saved report is not true any more |
+| `php artisan eval:report` | Runs all versions on both parts and saves `evals/reports` |
+| `php artisan eval:gate` | Used by CI: does the same without saving, and fails if the result differs from the saved reports or is below `evals/thresholds.json` |
 
 ## What CI does not see
 
@@ -60,5 +64,5 @@ docker compose -f compose.dev.yaml exec -e ASSISTANT_MODE=live php php artisan e
 After a change of a prompt, a document or the model:
 
 1. Remove `evals/recordings/answers.jsonl` (and `embeddings.jsonl` if the embedding model changed).
-2. Run `php artisan knowledge:import` and `php artisan eval:answers --split=dev --write`, then the same with `--split=test`, all with `ASSISTANT_MODE=record`.
+2. With `ASSISTANT_MODE=record`, run `php artisan knowledge:import --with-raw` and `php artisan eval:report`. An interrupted run continues where it stopped. Set `EVAL_HARDWARE` to say what the times were measured on.
 3. Commit the recordings and the reports, also when the numbers are worse. If the limits in `evals/thresholds.json` must go down, explain why in the commit.

@@ -8,7 +8,7 @@ Thank you for your help. You need only Docker.
 docker compose -f compose.dev.yaml up -d --build --wait
 docker compose -f compose.dev.yaml exec php composer install
 docker compose -f compose.dev.yaml exec php php artisan migrate
-docker compose -f compose.dev.yaml exec php php artisan knowledge:import
+docker compose -f compose.dev.yaml exec php php artisan knowledge:import --with-raw
 docker compose -f compose.dev.yaml exec node npm ci
 docker compose -f compose.dev.yaml exec node npm run dev
 ```
