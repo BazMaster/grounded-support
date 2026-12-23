@@ -1,0 +1,18 @@
+# Private notes and agent worktrees
+.local/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+vendor/
+node_modules/
+/public/ui/
+/storage/logs/*.log
+/bootstrap/cache/*.php
+/frontend/dist/
+.phpunit.result.cache
+.phpunit.cache/
+*.tsbuildinfo
