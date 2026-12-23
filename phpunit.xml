@@ -19,13 +19,14 @@
         </include>
     </source>
     <php>
-        <env name="APP_ENV" value="testing" force="true"/>
-        <env name="CACHE_STORE" value="array" force="true"/>
-        <env name="DB_DATABASE" value="grounded_test" force="true"/>
-        <env name="ASSISTANT_MODE" value="recorded" force="true"/>
-        <env name="ASSISTANT_PROVIDER" value="ollama" force="true"/>
-        <env name="PAID_PROVIDER_ENABLED" value="false" force="true"/>
-        <env name="OLLAMA_URL" value="http://ollama.invalid" force="true"/>
-        <env name="ANTHROPIC_API_KEY" value="not-a-key" force="true"/>
+        <!-- "server" and not "env": Laravel reads $_SERVER first, and the container sets real values there. -->
+        <server name="APP_ENV" value="testing" force="true"/>
+        <server name="CACHE_STORE" value="array" force="true"/>
+        <server name="DB_DATABASE" value="grounded_test" force="true"/>
+        <server name="ASSISTANT_MODE" value="recorded" force="true"/>
+        <server name="ASSISTANT_PROVIDER" value="ollama" force="true"/>
+        <server name="PAID_PROVIDER_ENABLED" value="false" force="true"/>
+        <server name="OLLAMA_URL" value="http://ollama.invalid" force="true"/>
+        <server name="ANTHROPIC_API_KEY" value="not-a-key" force="true"/>
     </php>
 </phpunit>
