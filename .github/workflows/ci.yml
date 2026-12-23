@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend and answer quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: pgvector/pgvector:1.0.0-pg18
+        env:
+          POSTGRES_DB: grounded_test
+          POSTGRES_USER: grounded
+          POSTGRES_PASSWORD: grounded
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U grounded" --health-interval 3s --health-retries 20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_DATABASE: grounded_test
+      DB_USERNAME: grounded
+      DB_PASSWORD: grounded
+      ASSISTANT_MODE: recorded
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: pdo_pgsql
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - name: Code style
+        run: vendor/bin/pint --test
+      - name: Static analysis
+        run: composer analyse
+      - name: Tests
+        run: composer test
+      - name: Search quality
+        run: |
+          php artisan migrate --force
+          php artisan knowledge:import
+          php artisan eval:retrieval --split=test
+      - name: Answer quality on recorded answers
+        run: php artisan eval:gate
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+  demo:
+    name: Demo starts as in the README
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up -d --wait
+      - name: Ask, open a document, list the MCP tools
+        run: sh docker/smoke-test.sh
+      - if: failure()
+        run: docker compose logs
