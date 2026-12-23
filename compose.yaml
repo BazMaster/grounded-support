@@ -1,0 +1,49 @@
+# The quick demo: real search, recorded answers. No model and no key needed.
+name: grounded-support
+
+services:
+  app:
+    build:
+      context: .
+      target: app
+    image: grounded-support:local
+    ports:
+      - "127.0.0.1:${APP_PORT:-8140}:8080"
+    environment: &app-environment
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:${APP_PORT:-8140}
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_DATABASE: grounded
+      DB_USERNAME: grounded
+      DB_PASSWORD: grounded
+      ASSISTANT_MODE: recorded
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/up"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  # Not published on the host, so the simple password stays inside the Docker network.
+  db:
+    image: pgvector/pgvector:1.0.0-pg18
+    environment:
+      POSTGRES_DB: grounded
+      POSTGRES_USER: grounded
+      POSTGRES_PASSWORD: grounded
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U grounded -d grounded"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:
