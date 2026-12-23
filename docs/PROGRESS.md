@@ -2,18 +2,15 @@
 
 ## Done and verified
 
-- Stage 1: Laravel in Docker, 23 documents of the invented shop, import, splitting, filter for hostile text.
-- Stage 2: 60 questions (20 development, 40 test), corrected after an independent review.
-- Stage 3: keyword, vector and hybrid search, measured alone.
-- Stage 4: prompt, citation check, refusal, handoff. 21 deliberate breaks of important code were all caught by tests.
-- Paid provider behind a spending limit, tested only against a fake server.
-- MCP server with three read-only tools; Vue interface tested with mocked data.
+- Assistant, search, citation check, refusal, handoff, MCP server, interface, paid provider behind a limit (fake server only).
+- All versions measured with recorded answers of Qwen 3.5 2B: 27 of 40 test questions right, see `evals/reports/test.md`.
+- Independent review: all serious and medium findings fixed.
+- Demo image started and checked with `docker/smoke-test.sh`; main scenario checked in a real browser.
 
 ## In progress
 
-- Stage 5: choosing the local model on development questions, then recording the test part.
+- Release 0.1.0: CI on GitHub, live mode in Docker, clean start by the README.
 
 ## Next step
 
-- Record all versions with the chosen model, write the report and `evals/thresholds.json`.
-- Check the interface in a browser against the real API, then README, review, CI, release.
+- See [ROADMAP.md](ROADMAP.md), version 0.2.

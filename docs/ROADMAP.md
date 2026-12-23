@@ -2,6 +2,9 @@
 
 ## 0.2
 
+- Fewer false refusals: 8 of 25 test questions with an answer are refused now.
+- Questions where exact names and codes matter, to decide between hybrid search and vectors alone. Vectors alone were better in the first measurement.
+- New test questions, because the current ones have been seen.
 - Conversation context, so that "and for sale items?" works after a first question.
 - Import of HTML and PDF, not only Markdown.
 - A page for the person who receives handoffs (now: an artisan command).

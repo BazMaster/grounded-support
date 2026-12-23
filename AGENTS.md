@@ -18,15 +18,16 @@ Grounded Support is a support assistant that answers only from the documents it 
 
 ## Commands
 
-PHP and Composer run in Docker, not on the host. Fill in each command once it works, and keep this table correct.
+PHP and Composer run in Docker, not on the host. Keep this table correct.
 
 | Task | Command |
 |---|---|
-| Start the project | _not set up yet_ |
-| Run all tests | _not set up yet_ |
-| Run one test | _not set up yet_ |
-| Static analysis and types | _not set up yet_ |
-| Code style | _not set up yet_ |
+| Start the project | `docker compose up -d --wait` (demo, port 8140). Development: see CONTRIBUTING.md |
+| Run all tests | `docker compose -f compose.dev.yaml exec php composer test` and `docker compose -f compose.dev.yaml exec node npm test` |
+| Run one test | `docker compose -f compose.dev.yaml exec php vendor/bin/pest --filter="part of the name"` |
+| Static analysis and types | `docker compose -f compose.dev.yaml exec php composer analyse` and `docker compose -f compose.dev.yaml exec node npm run build` |
+| Code style | `docker compose -f compose.dev.yaml exec php vendor/bin/pint` |
+| Answer quality on recordings | `docker compose -f compose.dev.yaml exec php php artisan eval:gate` |
 
 Host ports: use only 8140-8149.
 
