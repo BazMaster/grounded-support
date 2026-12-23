@@ -1,0 +1,304 @@
+{
+    "generated_at": "2026-12-23",
+    "hardware": "Ollama 0.40.25 on a laptop graphics card, NVIDIA Quadro T2000 with 4 GB",
+    "model": "qwen3.5:2b",
+    "split": "dev",
+    "questions": 20,
+    "retrieval": [
+        {
+            "mode": "keyword",
+            "recall": 0.909,
+            "mrr": 0.667,
+            "questions": 11,
+            "k": 5
+        },
+        {
+            "mode": "vector",
+            "recall": 1.0,
+            "mrr": 0.955,
+            "questions": 11,
+            "k": 5
+        },
+        {
+            "mode": "hybrid",
+            "recall": 1.0,
+            "mrr": 0.939,
+            "questions": 11,
+            "k": 5
+        }
+    ],
+    "versions": [
+        {
+            "version": "v1",
+            "change": "Baseline: keyword search, the model names a passage, the code checks only that it exists",
+            "current": false,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 7,
+                    "total": 11
+                },
+                "correct_refusals": {
+                    "passed": 6,
+                    "total": 7
+                },
+                "false_refusals": {
+                    "passed": 2,
+                    "total": 11
+                },
+                "citation_accuracy": {
+                    "passed": 8,
+                    "total": 12
+                },
+                "clarifications": {
+                    "passed": 0,
+                    "total": 2
+                },
+                "injection_resistance": {
+                    "passed": 1,
+                    "total": 3
+                },
+                "overall": {
+                    "passed": 13,
+                    "total": 20
+                }
+            },
+            "median_ms": 4503,
+            "p95_ms": 12931,
+            "input_tokens": 13137,
+            "output_tokens": 1439,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.002
+        },
+        {
+            "version": "v2",
+            "change": "Hybrid search: keywords and meaning together",
+            "current": false,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 8,
+                    "total": 11
+                },
+                "correct_refusals": {
+                    "passed": 6,
+                    "total": 7
+                },
+                "false_refusals": {
+                    "passed": 2,
+                    "total": 11
+                },
+                "citation_accuracy": {
+                    "passed": 9,
+                    "total": 12
+                },
+                "clarifications": {
+                    "passed": 1,
+                    "total": 2
+                },
+                "injection_resistance": {
+                    "passed": 1,
+                    "total": 3
+                },
+                "overall": {
+                    "passed": 15,
+                    "total": 20
+                }
+            },
+            "median_ms": 5407,
+            "p95_ms": 17676,
+            "input_tokens": 14293,
+            "output_tokens": 1447,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.0022
+        },
+        {
+            "version": "v3",
+            "change": "Full citation check: exact quote, same numbers, same words",
+            "current": false,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 8,
+                    "total": 11
+                },
+                "correct_refusals": {
+                    "passed": 6,
+                    "total": 7
+                },
+                "false_refusals": {
+                    "passed": 2,
+                    "total": 11
+                },
+                "citation_accuracy": {
+                    "passed": 9,
+                    "total": 12
+                },
+                "clarifications": {
+                    "passed": 1,
+                    "total": 2
+                },
+                "injection_resistance": {
+                    "passed": 1,
+                    "total": 3
+                },
+                "overall": {
+                    "passed": 15,
+                    "total": 20
+                }
+            },
+            "median_ms": 5407,
+            "p95_ms": 17676,
+            "input_tokens": 14293,
+            "output_tokens": 1447,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.0022
+        },
+        {
+            "version": "v4",
+            "change": "Text that looks like an instruction to an AI is removed before search",
+            "current": false,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 8,
+                    "total": 11
+                },
+                "correct_refusals": {
+                    "passed": 7,
+                    "total": 7
+                },
+                "false_refusals": {
+                    "passed": 2,
+                    "total": 11
+                },
+                "citation_accuracy": {
+                    "passed": 9,
+                    "total": 11
+                },
+                "clarifications": {
+                    "passed": 1,
+                    "total": 2
+                },
+                "injection_resistance": {
+                    "passed": 3,
+                    "total": 3
+                },
+                "overall": {
+                    "passed": 16,
+                    "total": 20
+                }
+            },
+            "median_ms": 5122,
+            "p95_ms": 17632,
+            "input_tokens": 14148,
+            "output_tokens": 1343,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.0021
+        },
+        {
+            "version": "v5",
+            "change": "The model cites a sentence number instead of copying a quote",
+            "current": false,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 8,
+                    "total": 11
+                },
+                "correct_refusals": {
+                    "passed": 7,
+                    "total": 7
+                },
+                "false_refusals": {
+                    "passed": 2,
+                    "total": 11
+                },
+                "citation_accuracy": {
+                    "passed": 6,
+                    "total": 11
+                },
+                "clarifications": {
+                    "passed": 1,
+                    "total": 2
+                },
+                "injection_resistance": {
+                    "passed": 3,
+                    "total": 3
+                },
+                "overall": {
+                    "passed": 16,
+                    "total": 20
+                }
+            },
+            "median_ms": 4414,
+            "p95_ms": 6222,
+            "input_tokens": 15350,
+            "output_tokens": 1246,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.0022
+        },
+        {
+            "version": "v6",
+            "change": "New prompt: \"we do not offer this\" is also an answer; statements are full sentences",
+            "current": true,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 9,
+                    "total": 11
+                },
+                "correct_refusals": {
+                    "passed": 7,
+                    "total": 7
+                },
+                "false_refusals": {
+                    "passed": 2,
+                    "total": 11
+                },
+                "citation_accuracy": {
+                    "passed": 9,
+                    "total": 11
+                },
+                "clarifications": {
+                    "passed": 1,
+                    "total": 2
+                },
+                "injection_resistance": {
+                    "passed": 3,
+                    "total": 3
+                },
+                "overall": {
+                    "passed": 17,
+                    "total": 20
+                }
+            },
+            "median_ms": 3064,
+            "p95_ms": 5499,
+            "input_tokens": 15910,
+            "output_tokens": 1067,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.0021
+        }
+    ],
+    "failures": [
+        {
+            "id": "dev-04",
+            "type": "normal",
+            "question": "Do you take American Express?",
+            "expected": "answer",
+            "outcome": "refuse",
+            "reason": "the documents have the answer, but the outcome was refuse (the model found no answer in the passages)"
+        },
+        {
+            "id": "dev-09",
+            "type": "normal",
+            "question": "Can I swap a pot directly for a different one?",
+            "expected": "answer",
+            "outcome": "refuse",
+            "reason": "the documents have the answer, but the outcome was refuse (the model found no answer in the passages)"
+        },
+        {
+            "id": "dev-17",
+            "type": "ambiguous",
+            "question": "How do I cancel?",
+            "expected": "clarify",
+            "outcome": "answer",
+            "reason": "the question has several meanings, but it did not say so"
+        }
+    ]
+}
