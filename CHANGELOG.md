@@ -4,6 +4,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `handoffs:list --date=YYYY-MM-DD` shows the handoffs of one day (UTC). Thanks to Pedro Joaquim ([pedro-joaquim244](https://github.com/pedro-joaquim244)) for this contribution in [#5](https://github.com/BazMaster/grounded-support/pull/5).
+
+### Changed
+
+- `handoffs:list` says that its times are in UTC, and prints a message instead of an empty table.
+
 ## [0.1.0] - 2026-12-24
 
 First working prototype.

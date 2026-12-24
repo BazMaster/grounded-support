@@ -37,17 +37,30 @@ test('handoffs can be filtered by date before applying the limit', function (): 
     }
 
     $this->artisan('handoffs:list', ['--date' => '2026-12-23'])
-        ->expectsTable(['Reference', 'Time', 'Question', 'Note'], [
+        ->expectsTable(['Reference', 'Time (UTC)', 'Question', 'Note'], [
             ['QM-END00001', '2026-12-23 23:59:59', 'End of day', ''],
             ['QM-START001', '2026-12-23 00:00:00', 'Start of day', ''],
         ])
         ->assertSuccessful();
 
     $this->artisan('handoffs:list', ['--date' => '2026-12-23', '--limit' => 1])
-        ->expectsTable(['Reference', 'Time', 'Question', 'Note'], [
+        ->expectsTable(['Reference', 'Time (UTC)', 'Question', 'Note'], [
             ['QM-END00001', '2026-12-23 23:59:59', 'End of day', ''],
         ])
         ->assertSuccessful();
+});
+
+test('an empty list says so instead of showing an empty table', function (): void {
+    $this->artisan('handoffs:list')->expectsOutputToContain('No handoffs to show.')->assertSuccessful();
+
+    $this->travelTo('2026-12-23 12:00:00');
+    $this->postJson('/api/handoffs', ['question' => 'Do you sell bicycles?'])->assertCreated();
+
+    $this->artisan('handoffs:list', ['--date' => '2026-12-24'])
+        ->expectsOutputToContain('No handoffs to show for 2026-12-24 (UTC).')
+        ->doesntExpectOutputToContain('bicycles')
+        ->assertSuccessful();
+    $this->artisan('handoffs:list', ['--date' => '2026-12-23'])->expectsOutputToContain('bicycles')->assertSuccessful();
 });
 
 test('invalid handoff dates are rejected', function (?string $date): void {

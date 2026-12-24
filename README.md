@@ -20,7 +20,7 @@ Open http://localhost:8140 and choose a question. The first build takes some min
 
 This quick demo plays **recorded answers of a local model**, and the page says so. Search, citation checks and refusals run for real. A question that was never recorded gets no invented answer. To ask anything you like, start the [live mode](#live-mode).
 
-If port 8140 is busy, put `APP_PORT=8141` into a file `.env`. To stop the demo and delete its data: `docker compose down -v`. Questions passed to a person are listed by `docker compose exec app php artisan handoffs:list`.
+If port 8140 is busy, put `APP_PORT=8141` into a file `.env`. To stop the demo and delete its data: `docker compose down -v`. Questions passed to a person are listed by `docker compose exec app php artisan handoffs:list`. Add `--date=2026-12-24` to see one day. Days and times are in UTC.
 
 ## What is different here
 
