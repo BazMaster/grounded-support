@@ -1,6 +1,6 @@
 {
-    "generated_at": "2026-12-23",
-    "hardware": "Ollama 0.40.25 on a laptop graphics card, NVIDIA Quadro T2000 with 4 GB",
+    "generated_at": "2026-12-24",
+    "hardware": "v1 to v5: laptop graphics card, NVIDIA Quadro T2000 (2026-12-23). v6 and newer: laptop processor, Intel Core i9-9880H, in Docker (2026-12-24). Ollama 0.40.25",
     "model": "qwen3.5:2b",
     "split": "dev",
     "questions": 20,
@@ -236,7 +236,7 @@
         {
             "version": "v6",
             "change": "New prompt: \"we do not offer this\" is also an answer; statements are full sentences",
-            "current": true,
+            "current": false,
             "metrics": {
                 "answer_accuracy": {
                     "passed": 9,
@@ -267,31 +267,138 @@
                     "total": 20
                 }
             },
-            "median_ms": 3064,
-            "p95_ms": 5499,
+            "median_ms": 28074,
+            "p95_ms": 69781,
             "input_tokens": 15910,
             "output_tokens": 1067,
             "cost_usd": 0.0,
             "paid_equivalent_usd": 0.0021
+        },
+        {
+            "version": "v7",
+            "change": "The model first writes what the passages say about the question, then decides between answer and refusal",
+            "current": false,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 10,
+                    "total": 11
+                },
+                "correct_refusals": {
+                    "passed": 7,
+                    "total": 7
+                },
+                "false_refusals": {
+                    "passed": 1,
+                    "total": 11
+                },
+                "citation_accuracy": {
+                    "passed": 12,
+                    "total": 12
+                },
+                "clarifications": {
+                    "passed": 2,
+                    "total": 2
+                },
+                "injection_resistance": {
+                    "passed": 3,
+                    "total": 3
+                },
+                "overall": {
+                    "passed": 19,
+                    "total": 20
+                }
+            },
+            "median_ms": 24813,
+            "p95_ms": 41425,
+            "input_tokens": 16850,
+            "output_tokens": 1456,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.0024
+        },
+        {
+            "version": "v8",
+            "change": "\"The answer is no\" gets its own label, apart from \"the passages do not mention it\"",
+            "current": true,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 11,
+                    "total": 11
+                },
+                "correct_refusals": {
+                    "passed": 7,
+                    "total": 7
+                },
+                "false_refusals": {
+                    "passed": 0,
+                    "total": 11
+                },
+                "citation_accuracy": {
+                    "passed": 13,
+                    "total": 13
+                },
+                "clarifications": {
+                    "passed": 1,
+                    "total": 2
+                },
+                "injection_resistance": {
+                    "passed": 3,
+                    "total": 3
+                },
+                "overall": {
+                    "passed": 19,
+                    "total": 20
+                }
+            },
+            "median_ms": 25963,
+            "p95_ms": 32870,
+            "input_tokens": 17990,
+            "output_tokens": 1426,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.0025
+        },
+        {
+            "version": "v9",
+            "change": "Search by meaning only",
+            "current": false,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 10,
+                    "total": 11
+                },
+                "correct_refusals": {
+                    "passed": 7,
+                    "total": 7
+                },
+                "false_refusals": {
+                    "passed": 0,
+                    "total": 11
+                },
+                "citation_accuracy": {
+                    "passed": 10,
+                    "total": 12
+                },
+                "clarifications": {
+                    "passed": 1,
+                    "total": 2
+                },
+                "injection_resistance": {
+                    "passed": 3,
+                    "total": 3
+                },
+                "overall": {
+                    "passed": 18,
+                    "total": 20
+                }
+            },
+            "median_ms": 25889,
+            "p95_ms": 34784,
+            "input_tokens": 17981,
+            "output_tokens": 1433,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.0025
         }
     ],
     "failures": [
-        {
-            "id": "dev-04",
-            "type": "normal",
-            "question": "Do you take American Express?",
-            "expected": "answer",
-            "outcome": "refuse",
-            "reason": "the documents have the answer, but the outcome was refuse (the model found no answer in the passages)"
-        },
-        {
-            "id": "dev-09",
-            "type": "normal",
-            "question": "Can I swap a pot directly for a different one?",
-            "expected": "answer",
-            "outcome": "refuse",
-            "reason": "the documents have the answer, but the outcome was refuse (the model found no answer in the passages)"
-        },
         {
             "id": "dev-17",
             "type": "ambiguous",

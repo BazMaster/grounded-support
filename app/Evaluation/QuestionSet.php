@@ -12,8 +12,13 @@ final readonly class QuestionSet
     /** Used while working on prompts and rules. */
     public const string DEVELOPMENT = 'dev';
 
-    /** Used only for the published score. */
+    /** The published score of v1 to v6. Its failures are known since 0.1.0, so now it is used for tuning too. */
     public const string TEST = 'test';
+
+    /** Used only for the final comparison of a release with the version before it. */
+    public const string HOLDOUT = 'holdout';
+
+    public const array SPLITS = [self::DEVELOPMENT, self::TEST, self::HOLDOUT];
 
     public function __construct(private string $path) {}
 

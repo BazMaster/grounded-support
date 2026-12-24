@@ -10,7 +10,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('eval:retrieval {--split=dev : dev or test} {--k=5 : number of passages}')]
+#[Signature('eval:retrieval {--split=dev : dev, test or holdout} {--k=5 : number of passages}')]
 #[Description('Measure search alone: recall@k and mean reciprocal rank')]
 final class EvaluateRetrieval extends Command
 {

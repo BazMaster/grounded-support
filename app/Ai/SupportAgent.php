@@ -42,13 +42,17 @@ final class SupportAgent implements Agent, HasProviderOptions, HasStructuredOutp
                 'source' => $schema->string()->enum($this->request->sources)->required(),
                 'quote' => $schema->string()->required(),
             ],
-            AnswerFormat::SentenceNumber => [
+            AnswerFormat::SentenceNumber, AnswerFormat::FindingFirst, AnswerFormat::NoIsAnAnswer => [
                 'source' => $schema->string()->enum($this->request->sources)->required(),
             ],
         };
 
+        // A model writes the fields in this order. The finding is a note for the model itself: nobody sees it.
+        $finding = $this->request->format->hasFinding() ? ['finding' => $schema->string()->required()] : [];
+
         return [
-            'result' => $schema->string()->enum(['answer', 'no_answer', 'unclear'])->required(),
+            ...$finding,
+            'result' => $schema->string()->enum($this->request->format->results())->required(),
             'statements' => $schema->array()->items(
                 $schema->object([...$evidence, 'text' => $schema->string()->required()])->withoutAdditionalProperties(),
             )->max(4)->required(),

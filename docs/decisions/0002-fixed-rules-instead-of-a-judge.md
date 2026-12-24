@@ -8,4 +8,4 @@
 
 **Choice.** Option 2. The same answer always gets the same score, and a person can check it by hand.
 
-**Cost.** Right answers in unexpected words count as wrong, and writing good facts takes care. People have not graded a sample yet; this is planned for 0.2.
+**Cost.** Right answers in unexpected words count as wrong, and writing good facts takes care. People have not graded a sample yet; this is still planned.

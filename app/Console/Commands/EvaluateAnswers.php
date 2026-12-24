@@ -12,7 +12,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('eval:answers {versions?* : for example v1 v5; default: the current version} {--split=dev : dev or test}')]
+#[Signature('eval:answers {versions?* : for example v1 v5; default: the current version} {--split=dev : dev, test or holdout}')]
 #[Description('Run the question set, show every answer that is wrong (-v: all answers) and the scores')]
 final class EvaluateAnswers extends Command
 {

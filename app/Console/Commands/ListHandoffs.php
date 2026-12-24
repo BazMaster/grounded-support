@@ -9,7 +9,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('handoffs:list {--limit=20} {--date= : Filter by date (YYYY-MM-DD)}')]
+#[Signature('handoffs:list {--limit=20} {--date= : Only this day in UTC (YYYY-MM-DD)}')]
 #[Description('Show the newest questions passed to a person')]
 final class ListHandoffs extends Command
 {
@@ -33,7 +33,13 @@ final class ListHandoffs extends Command
         $rows = $query->latest('id')->limit((int) $this->option('limit'))->get()
             ->map(fn (Handoff $handoff): array => [$handoff->reference, (string) $handoff->created_at, $handoff->question, $handoff->note ?? '']);
 
-        $this->table(['Reference', 'Time', 'Question', 'Note'], $rows);
+        if ($rows->isEmpty()) {
+            $this->components->info('No handoffs to show'.(is_string($date) ? " for {$date} (UTC)." : '.'));
+
+            return self::SUCCESS;
+        }
+
+        $this->table(['Reference', 'Time (UTC)', 'Question', 'Note'], $rows);
 
         return self::SUCCESS;
     }

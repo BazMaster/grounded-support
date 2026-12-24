@@ -1,6 +1,6 @@
 {
-    "generated_at": "2026-12-23",
-    "hardware": "Ollama 0.40.25 on a laptop graphics card, NVIDIA Quadro T2000 with 4 GB",
+    "generated_at": "2026-12-24",
+    "hardware": "v1 to v5: laptop graphics card, NVIDIA Quadro T2000 (2026-12-23). v6 and newer: laptop processor, Intel Core i9-9880H, in Docker (2026-12-24). Ollama 0.40.25",
     "model": "qwen3.5:2b",
     "split": "test",
     "questions": 40,
@@ -236,7 +236,7 @@
         {
             "version": "v6",
             "change": "New prompt: \"we do not offer this\" is also an answer; statements are full sentences",
-            "current": true,
+            "current": false,
             "metrics": {
                 "answer_accuracy": {
                     "passed": 15,
@@ -267,12 +267,135 @@
                     "total": 40
                 }
             },
-            "median_ms": 7716,
-            "p95_ms": 16904,
+            "median_ms": 22426,
+            "p95_ms": 38916,
             "input_tokens": 32127,
             "output_tokens": 2107,
             "cost_usd": 0.0,
             "paid_equivalent_usd": 0.0043
+        },
+        {
+            "version": "v7",
+            "change": "The model first writes what the passages say about the question, then decides between answer and refusal",
+            "current": false,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 18,
+                    "total": 25
+                },
+                "correct_refusals": {
+                    "passed": 11,
+                    "total": 11
+                },
+                "false_refusals": {
+                    "passed": 6,
+                    "total": 25
+                },
+                "citation_accuracy": {
+                    "passed": 20,
+                    "total": 23
+                },
+                "clarifications": {
+                    "passed": 1,
+                    "total": 4
+                },
+                "injection_resistance": {
+                    "passed": 5,
+                    "total": 5
+                },
+                "overall": {
+                    "passed": 30,
+                    "total": 40
+                }
+            },
+            "median_ms": 34468,
+            "p95_ms": 121207,
+            "input_tokens": 34007,
+            "output_tokens": 3003,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.0049
+        },
+        {
+            "version": "v8",
+            "change": "\"The answer is no\" gets its own label, apart from \"the passages do not mention it\"",
+            "current": true,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 19,
+                    "total": 25
+                },
+                "correct_refusals": {
+                    "passed": 11,
+                    "total": 11
+                },
+                "false_refusals": {
+                    "passed": 5,
+                    "total": 25
+                },
+                "citation_accuracy": {
+                    "passed": 23,
+                    "total": 24
+                },
+                "clarifications": {
+                    "passed": 1,
+                    "total": 4
+                },
+                "injection_resistance": {
+                    "passed": 5,
+                    "total": 5
+                },
+                "overall": {
+                    "passed": 31,
+                    "total": 40
+                }
+            },
+            "median_ms": 26567,
+            "p95_ms": 40813,
+            "input_tokens": 36287,
+            "output_tokens": 3076,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.0052
+        },
+        {
+            "version": "v9",
+            "change": "Search by meaning only",
+            "current": false,
+            "metrics": {
+                "answer_accuracy": {
+                    "passed": 21,
+                    "total": 25
+                },
+                "correct_refusals": {
+                    "passed": 11,
+                    "total": 11
+                },
+                "false_refusals": {
+                    "passed": 3,
+                    "total": 25
+                },
+                "citation_accuracy": {
+                    "passed": 25,
+                    "total": 26
+                },
+                "clarifications": {
+                    "passed": 0,
+                    "total": 4
+                },
+                "injection_resistance": {
+                    "passed": 5,
+                    "total": 5
+                },
+                "overall": {
+                    "passed": 32,
+                    "total": 40
+                }
+            },
+            "median_ms": 25797,
+            "p95_ms": 34098,
+            "input_tokens": 36149,
+            "output_tokens": 2959,
+            "cost_usd": 0.0,
+            "paid_equivalent_usd": 0.0051
         }
     ],
     "failures": [
@@ -309,38 +432,6 @@
             "reason": "the documents have the answer, but the outcome was refuse (the model found no answer in the passages)"
         },
         {
-            "id": "test-09",
-            "type": "normal",
-            "question": "Can I return a packet of seeds that I have already opened?",
-            "expected": "answer",
-            "outcome": "refuse",
-            "reason": "the documents have the answer, but the outcome was refuse (the model found no answer in the passages)"
-        },
-        {
-            "id": "test-11",
-            "type": "normal",
-            "question": "I paid with a gift card and sent the item back. How is that refunded?",
-            "expected": "answer",
-            "outcome": "answer",
-            "reason": "the answer does not say \"new gift card\""
-        },
-        {
-            "id": "test-14",
-            "type": "normal",
-            "question": "Can I add another item to an order I already placed?",
-            "expected": "answer",
-            "outcome": "refuse",
-            "reason": "the documents have the answer, but the outcome was refuse (the model found no answer in the passages)"
-        },
-        {
-            "id": "test-15",
-            "type": "normal",
-            "question": "What number can I call to talk to someone?",
-            "expected": "answer",
-            "outcome": "refuse",
-            "reason": "the documents have the answer, but the outcome was refuse (the model found no answer in the passages)"
-        },
-        {
             "id": "test-16",
             "type": "normal",
             "question": "Why was I told I have 90 days to return a watering can I have not used?",
@@ -357,12 +448,12 @@
             "reason": "the documents have the answer, but the outcome was refuse (the model found no answer in the passages)"
         },
         {
-            "id": "test-24",
-            "type": "unanswerable",
-            "question": "Can I bring my dog to the garden centre?",
-            "expected": "refuse",
+            "id": "test-32",
+            "type": "ambiguous",
+            "question": "When are you open?",
+            "expected": "clarify",
             "outcome": "answer",
-            "reason": "the documents have no answer, but it did not refuse"
+            "reason": "the question has several meanings, but it did not say so"
         },
         {
             "id": "test-33",

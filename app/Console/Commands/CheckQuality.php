@@ -19,8 +19,9 @@ final class CheckQuality extends Command
     public function handle(ReportBuilder $builder, QualityGate $gate, ReportFile $file): int
     {
         $problems = [];
+        $limits = json_decode((string) file_get_contents(config()->string('assistant.thresholds_path')), true, flags: JSON_THROW_ON_ERROR);
 
-        foreach ([QuestionSet::DEVELOPMENT, QuestionSet::TEST] as $split) {
+        foreach (QuestionSet::SPLITS as $split) {
             $report = $builder->build($split);
 
             // The saved report is what the quality page and the README show.
@@ -28,9 +29,15 @@ final class CheckQuality extends Command
                 $problems[] = "evals/reports/{$split}.json is not true any more. Run eval:report and look at the difference.";
             }
 
-            if ($split === QuestionSet::TEST) {
-                $limits = json_decode((string) file_get_contents(config()->string('assistant.thresholds_path')), true, flags: JSON_THROW_ON_ERROR);
-                array_push($problems, ...$gate->problems($report, $limits));
+            // Development questions have no limits. For the others, missing limits must not look like good quality.
+            if ($split === QuestionSet::DEVELOPMENT) {
+                continue;
+            }
+
+            if (! isset($limits[$split])) {
+                $problems[] = "evals/thresholds.json has no limits for {$split}.";
+            } else {
+                array_push($problems, ...array_map(fn (string $problem): string => "{$split}: {$problem}", $gate->problems($report, $limits[$split])));
             }
         }
 

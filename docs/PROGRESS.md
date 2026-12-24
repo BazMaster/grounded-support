@@ -3,7 +3,8 @@
 ## Done and verified
 
 - Release 0.1.0: assistant, search, citation check, refusal, handoff, MCP server, interface, quality reports.
-- All versions measured with recorded answers of Qwen 3.5 2B: 27 of 40 test questions right, see `evals/reports/test.md`.
+- Release 0.2.0: fewer false refusals, `handoffs:list --date`. On 60 new questions 43 are right (0.1.0: 35), false refusals 6 of 39 (0.1.0: 13), see `evals/reports/holdout.md`.
+- The 60 older answers of v6 were recorded again on a processor and are the same, word for word, as the ones from the graphics card.
 - Two independent reviews: no serious finding is open.
 - Main scenario checked in a real browser on the demo. Live mode checked in Docker on a CPU with two new questions: 24 and 14 seconds. One answer was right, one had a real source that did not fully fit the question.
 - Clean start by the README, done by an agent that did not know the project.
@@ -16,4 +17,4 @@
 
 ## Next step
 
-- [ROADMAP.md](ROADMAP.md), version 0.2.
+- [ROADMAP.md](ROADMAP.md), section Next.

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { ApiError, errorText, getQuality } from '../api'
+import { ApiError, errorText, getQuality, getQualityHistory } from '../api'
 import type { QualityReport } from '../api'
 import FailureList from '../components/FailureList.vue'
 import RetrievalTable from '../components/RetrievalTable.vue'
 import VersionTable from '../components/VersionTable.vue'
 
 const report = ref<QualityReport | null>(null)
+const history = ref<QualityReport | null>(null)
 const error = ref('')
 const noReport = ref(false)
 const current = computed(() => report.value?.versions.find((version) => version.current))
@@ -20,7 +21,15 @@ async function load() {
     else error.value = errorText(reason)
   }
 }
-onMounted(load)
+
+// The page is useful without the history, so its failure is not shown as an error.
+async function loadHistory() {
+  history.value = await getQualityHistory().catch(() => null)
+}
+onMounted(() => {
+  void load()
+  void loadHistory()
+})
 </script>
 
 <template>
@@ -38,8 +47,8 @@ onMounted(load)
 
     <template v-else>
       <p class="lead">
-        {{ report.questions }} questions from the {{ report.split }} part of the question set, scored
-        by fixed rules on <time>{{ report.generated_at }}</time>.
+        {{ report.questions }} questions that were written before the last change and never used for
+        tuning, scored by fixed rules on <time>{{ report.generated_at }}</time>.
       </p>
       <div class="notice">
         <p><strong>How to read these numbers</strong></p>
@@ -55,12 +64,24 @@ onMounted(load)
       <p>Search is measured on its own, before any model writes an answer.</p>
       <RetrievalTable :results="report.retrieval" />
 
-      <h2>Versions of the assistant</h2>
-      <p>The first row says what changed. Weak results stay in the table.</p>
+      <h2>The current version and the one released before it</h2>
+      <p>
+        The first row says what changed. The current version also has the changes of the versions
+        between these two, see the last table.
+      </p>
       <VersionTable :versions="report.versions" />
 
       <h2>What {{ current?.version ?? 'the current version' }} still gets wrong</h2>
       <FailureList :failures="report.failures" />
+
+      <template v-if="history">
+        <h2>All versions on the older questions</h2>
+        <p>
+          {{ history.questions }} questions, hardware: {{ history.hardware }}. Weak results stay in the
+          table. The versions after v6 were tuned on these questions, so trust the first table more.
+        </p>
+        <VersionTable :versions="history.versions" />
+      </template>
     </template>
   </div>
 </template>

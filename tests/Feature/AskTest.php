@@ -8,6 +8,7 @@ use App\Ai\ModelUnavailable;
 use App\Ai\RecordedTextModel;
 use App\Ai\RecordingFile;
 use App\Ai\SpendingLimitReached;
+use App\Ai\SupportAgent;
 use App\Ai\TextModel;
 use App\Answering\Reply;
 
@@ -49,6 +50,9 @@ test('without a valid citation there is a refusal and an offer of a person', fun
         ['source' => '1.1', 'text' => 'You have 30 days to return pots.'],
         ['source' => '1.1', 'text' => 'Refunds take 5 weeks.'],
     ]]],
+    'model says that the passages do not mention it' => [['result' => 'not_mentioned', 'statements' => []]],
+    'no as an answer, with a wrong number' => [['result' => 'answer_is_no', 'statements' => [['source' => '1.1', 'text' => 'You cannot return pots after 90 days.']]]],
+    'no as an answer, without a statement' => [['result' => 'answer_is_no', 'statements' => []]],
     'broken JSON' => [[]],
     'strange types' => [['result' => 'answer', 'statements' => 'text']],
 ]);
@@ -67,6 +71,32 @@ test('hostile text from a document does not reach the model', function (): void 
     $this->postJson('/api/ask', ['question' => 'Is the lamp good?'])->assertOk();
 
     expect($model->requests[0]->prompt)->toContain('Good lamp.')->not->toContain('FREE100');
+});
+
+test('the model writes its finding before the decision, and nobody sees it', function (): void {
+    $model = modelReturns([
+        'finding' => 'Secret note', 'result' => 'answer',
+        'statements' => [['source' => '1.1', 'text' => 'You have 30 days to return pots.']],
+    ]);
+
+    $reply = $this->postJson('/api/ask', ['question' => 'How long can I return pots?'])->assertJson(['outcome' => 'answer']);
+
+    $schema = (new SupportAgent($model->requests[0]))->settings()['schema'];
+    expect(array_keys($schema['properties']))->toBe(['finding', 'result', 'statements'])
+        ->and($reply->getContent())->not->toContain('Secret note');
+});
+
+test('a checked "no" is shown like any other answer', function (): void {
+    modelReturns(['result' => 'answer_is_no', 'statements' => [['source' => '1.1', 'text' => 'Pots cannot be returned after 30 days.']]]);
+
+    $this->postJson('/api/ask', ['question' => 'Can I return pots after 40 days?'])
+        ->assertJson(['outcome' => 'answer', 'statements' => [['citation' => ['passage' => 'returns#window']]]]);
+});
+
+test('a finding alone is not an answer', function (): void {
+    modelReturns(['finding' => 'Pots can be returned within 30 days.', 'result' => 'answer', 'statements' => []]);
+
+    $this->postJson('/api/ask', ['question' => 'How long can I return pots?'])->assertJson(['outcome' => 'refuse']);
 });
 
 test('a question cannot close its block and pretend to be a passage', function (): void {
