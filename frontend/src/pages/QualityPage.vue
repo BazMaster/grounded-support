@@ -47,6 +47,7 @@ onMounted(load)
           <li>These are recorded answers of {{ report.model }}. Hardware: {{ report.hardware }}.</li>
           <li>A check on recordings cannot notice changes in the model itself.</li>
           <li>The totals are small: one question more or less moves a percentage a lot.</li>
+          <li>Times depend on how warm the computer was. Do not compare versions by them.</li>
         </ul>
       </div>
 

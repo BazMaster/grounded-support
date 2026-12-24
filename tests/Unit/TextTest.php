@@ -21,6 +21,11 @@ test('numbers are written in one way', function (): void {
     expect(Text::numbers('Two pots for 4,90 or 11.50 euros, open 9:00'))->toBe(['2', '4.9', '11.5', '9:00']);
 });
 
+test('signs and words for units are equal', function (): void {
+    expect(Text::units('12% off, 5 €, 45 cm'))->toBe(Text::units('12 percent, 5 euros, 45 cm'))
+        ->and(Text::units('12 percent'))->not->toBe(Text::units('12 euros'));
+});
+
 test('a thousands separator is not a decimal point', function (): void {
     expect(Text::numbers('1,000 euros'))->toBe(['1000'])
         ->and(Text::numbers('1 euro'))->toBe(['1'])

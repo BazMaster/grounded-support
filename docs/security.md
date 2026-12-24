@@ -21,7 +21,7 @@ A document can contain a hostile instruction, for example in a customer review. 
 ## Access
 
 - There is no login. The app listens only on `127.0.0.1`. Do not publish it on the internet without your own access control.
-- It answers only to the host names in `ALLOWED_HOSTS` (not checked in the development setup), accepts only JSON and allows no other origin. This keeps other web pages in your browser away from it.
+- It answers only to the host names in `ALLOWED_HOSTS` (not checked in the development setup), accepts only JSON on `/api` and allows no other origin. This keeps other web pages in your browser away from it.
 - MCP tools only read. A test checks that they write nothing.
 - Questions passed to a person are stored in the database as plain text. Tell your users not to write personal data.
 
