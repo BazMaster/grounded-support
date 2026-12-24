@@ -19,3 +19,47 @@ test('a handoff needs a question', function (): void {
     $this->postJson('/api/handoffs', ['note' => 'x'])->assertStatus(422);
     expect(Handoff::query()->count())->toBe(0);
 });
+
+test('handoffs can be filtered by date before applying the limit', function (): void {
+    $records = [
+        ['QM-PREV0001', '2026-12-22 23:59:59', 'Previous day'],
+        ['QM-START001', '2026-12-23 00:00:00', 'Start of day'],
+        ['QM-END00001', '2026-12-23 23:59:59', 'End of day'],
+        ['QM-NEXT0001', '2026-12-24 00:00:00', 'Next day'],
+    ];
+
+    foreach ($records as [$reference, $date, $question]) {
+        Handoff::query()->create([
+            'reference' => $reference,
+            'created_at' => $date,
+            'question' => $question,
+        ]);
+    }
+
+    $this->artisan('handoffs:list', ['--date' => '2026-12-23'])
+        ->expectsTable(['Reference', 'Time', 'Question', 'Note'], [
+            ['QM-END00001', '2026-12-23 23:59:59', 'End of day', ''],
+            ['QM-START001', '2026-12-23 00:00:00', 'Start of day', ''],
+        ])
+        ->assertSuccessful();
+
+    $this->artisan('handoffs:list', ['--date' => '2026-12-23', '--limit' => 1])
+        ->expectsTable(['Reference', 'Time', 'Question', 'Note'], [
+            ['QM-END00001', '2026-12-23 23:59:59', 'End of day', ''],
+        ])
+        ->assertSuccessful();
+});
+
+test('invalid handoff dates are rejected', function (?string $date): void {
+    $this->artisan('handoffs:list', ['--date' => $date])
+        ->expectsOutputToContain('Invalid date. Use YYYY-MM-DD.')
+        ->assertExitCode(2);
+})->with([
+    ['2026-02-30'],
+    ['2026-13-01'],
+    ['2026-12-3'],
+    ['23/12/2026'],
+    ['0000-01-01'],
+    [''],
+    [null],
+]);

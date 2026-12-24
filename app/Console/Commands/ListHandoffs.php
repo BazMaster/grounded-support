@@ -9,13 +9,28 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('handoffs:list {--limit=20}')]
+#[Signature('handoffs:list {--limit=20} {--date= : Filter by date (YYYY-MM-DD)}')]
 #[Description('Show the newest questions passed to a person')]
 final class ListHandoffs extends Command
 {
     public function handle(): int
     {
-        $rows = Handoff::query()->latest('id')->limit((int) $this->option('limit'))->get()
+        $query = Handoff::query();
+        $date = $this->option('date');
+
+        if ($date !== null || $this->input->hasParameterOption('--date')) {
+            if (! is_string($date)
+                || preg_match('/\A(\d{4})-(\d{2})-(\d{2})\z/', $date, $parts) !== 1
+                || ! checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+                $this->error('Invalid date. Use YYYY-MM-DD.');
+
+                return self::INVALID;
+            }
+
+            $query->whereDate('created_at', $date);
+        }
+
+        $rows = $query->latest('id')->limit((int) $this->option('limit'))->get()
             ->map(fn (Handoff $handoff): array => [$handoff->reference, (string) $handoff->created_at, $handoff->question, $handoff->note ?? '']);
 
         $this->table(['Reference', 'Time', 'Question', 'Note'], $rows);
