@@ -77,7 +77,8 @@ final readonly class AskController
             'question' => $question,
             'outcome' => 'not_recorded',
             'statements' => [],
-            'message' => 'This demo plays recorded answers and has none for this question. Start the live mode to ask anything. These sections have some of your words:',
+            'message' => 'This demo plays recorded answers and has none for this question. Start the live mode to ask anything.'
+                .($hits === [] ? '' : ' These sections have some of your words:'),
             'options' => array_map(fn (SearchHit $hit): array => $this->reference($hit->passage), $hits),
             'handoff' => false,
             'recorded' => false,

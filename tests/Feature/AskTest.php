@@ -87,7 +87,12 @@ test('the demo says when a question has no recorded answer', function (): void {
 
     $this->postJson('/api/ask', ['question' => 'How long can I return pots?'])
         ->assertOk()
-        ->assertJson(['outcome' => 'not_recorded', 'statements' => [], 'options' => [['passage' => 'returns#window']]]);
+        ->assertJson(['outcome' => 'not_recorded', 'statements' => [], 'options' => [['passage' => 'returns#window']]])
+        ->assertJsonPath('message', fn (string $message): bool => str_ends_with($message, 'These sections have some of your words:'));
+
+    $this->postJson('/api/ask', ['question' => 'zxqv blorp'])
+        ->assertJson(['outcome' => 'not_recorded', 'options' => []])
+        ->assertJsonPath('message', fn (string $message): bool => ! str_contains($message, 'These sections'));
 });
 
 test('problems of the model have their own status codes', function (Exception $exception, int $status): void {
