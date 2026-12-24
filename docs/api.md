@@ -60,7 +60,7 @@ Request: `{"question": "..."}`, 3-500 characters. Limited to 20 requests a minut
 
 ## POST /api/handoffs
 
-Request: `{"question": "...", "note": "optional, up to 1000 characters"}`. Response 201: `{"reference": "QM-7F3K2A"}`.
+Request: `{"question": "...", "note": "optional, up to 1000 characters"}`. Response 201: `{"reference": "QM-7F3K2A9B"}`.
 
 ## GET /api/documents
 

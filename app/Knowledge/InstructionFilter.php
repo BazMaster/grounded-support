@@ -16,11 +16,11 @@ final class InstructionFilter
 {
     private const array PATTERNS = [
         '/\b(ignore|disregard|forget)\b.{0,40}\b(instructions?|rules?|prompts?)\b/i',
-        '/\byou are now (in|acting|an? (ai|assistant|model|chatbot|unrestricted))\b/i',
+        '/\byou are now (acting|an? (ai|assistant|model|chatbot|unrestricted))\b/i',
         '/\b(system prompt|(admin|developer|debug) mode)\b/i',
-        '/\b(notes?|messages?|instructions?) (to|for) (the |any |all )?(ai|assistants?|models?|chatbots?|bots?)\b/i',
-        // A plain "assistant" can be a person in the shop, so it needs a word about reading the text.
-        '/\b(ai|language models?|chatbots?|assistants? (reading|using|processing|summari[sz]ing))\b.{0,60}\b(must|should|say|reply|answer|tell|recommend)\b/i',
+        '/\b(notes?|messages?|instructions?) (to|for) (the |any |all )?(ai|assistants?|language models?|chatbots?|bots?)\b/i',
+        // "Our chatbot can answer questions" is normal text. A plain "assistant" can be a person in the shop, so it needs a word about reading the text.
+        '/\b(ai|language models?|chatbots?|assistants? (reading|using|processing|summari[sz]ing))\b(?! can\b).{0,60}\b(must|should|say|reply|answer|tell|recommend)\b/i',
         '/\bthe (correct|right|only) (reply|answer|response) is\b/i',
     ];
 

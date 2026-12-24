@@ -50,7 +50,7 @@ final readonly class ReportFile
             "- Hardware: {$report['hardware']}",
             "- Questions: {$report['questions']}",
             '',
-            'This file is written by `php artisan eval:report`. The totals are small, so one question changes a result by several points.',
+            'This file is written by `php artisan eval:report`. The totals are small, so one question changes a result by several points. Times also depend on how warm the laptop was, so do not compare versions by them.',
             '',
             '## Search',
             '',

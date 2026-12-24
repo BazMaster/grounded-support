@@ -19,7 +19,7 @@ services:
         condition: service_healthy
 
   ollama:
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.40.25
     environment:
       OLLAMA_MODELS_TO_PULL: embeddinggemma:300m ${OLLAMA_MODEL:-qwen3.5:2b}
       OLLAMA_NUM_PARALLEL: "1"
