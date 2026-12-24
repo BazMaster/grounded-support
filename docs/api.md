@@ -83,13 +83,15 @@ Request: `{"question": "...", "note": "optional, up to 1000 characters"}`. Respo
 
 ## GET /api/quality
 
+The final comparison on the `holdout` questions. `?split=test` gives the history of all versions on the older questions.
+
 ```json
 {
   "generated_at": "2026-12-23",
   "hardware": "...",
   "model": "qwen3.5:2b",
-  "split": "test",
-  "questions": 40,
+  "split": "holdout",
+  "questions": 60,
   "retrieval": [
     {"mode": "hybrid", "recall": 0.95, "mrr": 0.9, "questions": 27, "k": 5}
   ],
@@ -116,7 +118,7 @@ Request: `{"question": "...", "note": "optional, up to 1000 characters"}`. Respo
     }
   ],
   "failures": [
-    {"id": "test-07", "type": "normal", "question": "...", "expected": "answer", "outcome": "refuse", "reason": "refused, but the documents have the answer"}
+    {"id": "new-07", "type": "normal", "question": "...", "expected": "answer", "outcome": "refuse", "reason": "refused, but the documents have the answer"}
   ]
 }
 ```

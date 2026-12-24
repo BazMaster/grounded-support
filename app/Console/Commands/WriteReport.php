@@ -12,12 +12,12 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 #[Signature('eval:report')]
-#[Description('Measure all versions on both parts of the question set and save evals/reports')]
+#[Description('Measure the versions on all parts of the question set and save evals/reports')]
 final class WriteReport extends Command
 {
     public function handle(ReportBuilder $builder, ReportFile $file): int
     {
-        foreach ([QuestionSet::DEVELOPMENT, QuestionSet::TEST] as $split) {
+        foreach (QuestionSet::SPLITS as $split) {
             $file->write($builder->build($split, fn (string $version) => $this->line("{$split} {$version}")));
         }
 

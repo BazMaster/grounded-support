@@ -27,7 +27,7 @@ final class PromptBuilder
     {
         $citing = match ($version->format) {
             AnswerFormat::Quote => 'For each statement give the number of the passage in "source" and copy the exact sentence that proves it in "quote".',
-            AnswerFormat::SentenceNumber => 'For each statement give in "source" the number of the sentence that proves it, for example "2.1".',
+            AnswerFormat::SentenceNumber, AnswerFormat::FindingFirst, AnswerFormat::NoIsAnAnswer => 'For each statement give in "source" the number of the sentence that proves it, for example "2.1".',
         };
 
         return str_replace('{citing}', $citing, config()->string("assistant.prompts.{$version->prompt}"));

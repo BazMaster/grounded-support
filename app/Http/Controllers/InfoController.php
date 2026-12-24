@@ -8,6 +8,7 @@ use App\Evaluation\Question;
 use App\Evaluation\QuestionSet;
 use App\Evaluation\ReportFile;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 /** Read-only facts about the assistant: its mode, example questions and measured quality. */
 final class InfoController
@@ -33,9 +34,10 @@ final class InfoController
         )]);
     }
 
-    public function quality(ReportFile $reports): JsonResponse
+    /** The final comparison, or with ?split=test the history of all versions. */
+    public function quality(Request $request, ReportFile $reports): JsonResponse
     {
-        $report = $reports->read(QuestionSet::TEST);
+        $report = $reports->read($request->query('split') === QuestionSet::TEST ? QuestionSet::TEST : QuestionSet::HOLDOUT);
 
         return $report === null
             ? response()->json(['message' => 'There is no evaluation report yet.'], 404)

@@ -158,7 +158,11 @@ export const handOff = async (question: string, note: string) =>
 export const getDocument = (slug: string) =>
   request<SourceDocument>(`/documents/${encodeURIComponent(slug)}`)
 
+/** The final comparison on questions that were not used for tuning. */
 export const getQuality = () => request<QualityReport>('/quality')
+
+/** All versions on the older questions. */
+export const getQualityHistory = () => request<QualityReport>('/quality?split=test')
 
 /** Says what went wrong and what the visitor can do about it. */
 export function errorText(error: unknown): string {

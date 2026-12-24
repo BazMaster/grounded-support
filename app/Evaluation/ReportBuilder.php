@@ -7,7 +7,7 @@ namespace App\Evaluation;
 use App\Answering\AssistantVersion;
 use Closure;
 
-/** Measures search and all versions of the assistant on one part of the question set. */
+/** Measures search and the versions of the assistant on one part of the question set. */
 final readonly class ReportBuilder
 {
     private const int PASSAGES = 5;
@@ -28,7 +28,11 @@ final readonly class ReportBuilder
         $versions = [];
         $failures = [];
 
-        foreach (array_keys(config()->array('assistant.versions')) as $name) {
+        $names = $split === QuestionSet::HOLDOUT
+            ? config()->array('assistant.holdout_versions')
+            : array_keys(config()->array('assistant.versions'));
+
+        foreach ($names as $name) {
             $progress instanceof Closure && $progress((string) $name);
             $version = AssistantVersion::named((string) $name);
             $results = $this->answers->run($version, $questions);

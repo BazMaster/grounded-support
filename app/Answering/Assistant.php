@@ -34,9 +34,9 @@ final readonly class Assistant
         $response = $this->model->complete($this->prompts->build($question, $evidence, $version));
 
         return match ($response->data['result'] ?? null) {
-            'answer' => $this->checkedAnswer($response, $evidence, $version->check),
+            'answer', 'answer_is_no' => $this->checkedAnswer($response, $evidence, $version->check),
             'unclear' => Reply::clarify(array_slice($evidence->passages, 0, self::CLARIFY_OPTIONS), $response),
-            'no_answer' => Reply::refuse('the model found no answer in the passages', $response),
+            'no_answer', 'not_mentioned' => Reply::refuse('the model found no answer in the passages', $response),
             default => Reply::refuse('the model returned an invalid response', $response),
         };
     }

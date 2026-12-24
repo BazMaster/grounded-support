@@ -49,7 +49,10 @@ const report: QualityReport = {
 }
 
 async function openPage(reply: Reply) {
-  mockApi({ 'GET /api/quality': reply })
+  mockApi({
+    'GET /api/quality': reply,
+    'GET /api/quality?split=test': reply.body ? { body: { ...report, questions: 77 } } : reply,
+  })
   const page = mount(QualityPage)
   await settle()
   return page
@@ -71,7 +74,7 @@ it('shows each metric as passed/total and percent', async () => {
 
 it('marks only the current version', async () => {
   const page = await openPage({ body: report })
-  const headings = page.findAll('.versions thead th').map((heading) => heading.text())
+  const headings = page.findAll('.versions')[0]!.findAll('thead th').map((heading) => heading.text())
   expect(headings[0]).toBe('v1')
   expect(headings[1]).toMatch(/^v2\s*Current$/)
 })
@@ -82,6 +85,12 @@ it('lists the failures and says what recordings cannot show', async () => {
   expect(page.text()).toContain('These are recorded answers of example:3b')
   expect(page.text()).toContain('cannot notice changes in the model itself')
   expect(page.text()).toContain('The totals are small')
+})
+
+it('shows the older questions apart and says that they were used for tuning', async () => {
+  const page = await openPage({ body: report })
+  expect(page.findAll('.versions')).toHaveLength(2)
+  expect(page.text()).toMatch(/77 questions.*tuned on these questions/)
 })
 
 it('says that there is no report yet', async () => {
