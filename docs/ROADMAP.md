@@ -1,10 +1,11 @@
 # Roadmap
 
-## 0.2
+## Next
 
-- Fewer false refusals: 8 of 25 test questions with an answer are refused now.
-- Questions where exact names and codes matter, to decide between hybrid search and vectors alone. Vectors alone were better in the first measurement.
-- New test questions, because the current ones have been seen.
+- New questions first: the holdout questions of 0.2.0 have been seen.
+- Ambiguous questions: 0 of 4 new ones were handled well.
+- Answers that miss the condition that matters (6 of 39 new questions).
+- Questions where exact names and codes matter, to decide between hybrid search and vectors alone. Vectors alone ranked passages better in all three parts, but v9 cited more wrong ones.
 - Conversation context, so that "and for sale items?" works after a first question.
 - Import of HTML and PDF, not only Markdown.
 - A page for the person who receives handoffs (now: an artisan command).

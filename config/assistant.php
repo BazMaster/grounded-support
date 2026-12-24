@@ -121,6 +121,7 @@ return [
             'prompt' => 'no-is-an-answer',
             'passages' => 5,
         ],
+        // Measured, but not released: fewer false refusals, more wrong sources. See docs/evaluation.md.
         'v9' => [
             'change' => 'Search by meaning only',
             'search' => SearchMode::Vector,

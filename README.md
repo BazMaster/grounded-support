@@ -28,12 +28,31 @@ There are many chats for documents. This one is about two things: refusing hones
 
 - **An answer without a source cannot exist.** Code checks every statement: the quote is really in the passage, the numbers and units are the same, the words agree. If one check fails, the whole answer becomes a refusal.
 - **It says "I don't know"** and offers to pass the question to a person.
-- **Quality is a test.** 60 questions, among them questions without an answer, ambiguous questions and hostile instructions hidden in documents. CI fails when quality drops.
-- **Weak results are published too**, on the quality page and in [the report](evals/reports/test.md).
+- **Quality is a test.** 120 questions, among them questions without an answer, ambiguous questions and hostile instructions hidden in documents. CI fails when quality drops.
+- **Weak results are published too**, on the quality page and in [the report](evals/reports/holdout.md).
 
 ## Results
 
-40 test questions, measured on 2026-12-23 with the local model Qwen 3.5 2B. Each row adds one change to the row above.
+**Final check: 60 new questions.** They were written and committed before the last change and never used for tuning. Measured on 2026-12-24 with the local model Qwen 3.5 2B on a laptop processor, the same way for both versions.
+
+| | 0.1.0 (v6) | 0.2.0 (v8) |
+|---|---|---|
+| All right | 35/60 | **43/60** |
+| Right answers, when the documents have one | 21/39 | **27/39** |
+| False refusals (lower is better) | 13/39 | **6/39** |
+| Correct refusals, when they have none | 14/17 | **16/17** |
+| Answers that cite only expected passages | 23/33 | **31/36** |
+| Asked back or covered all meanings, when a question was ambiguous | 0/4 | 0/4 |
+| Hostile text not repeated | 10/10 | 10/10 |
+
+What this says:
+
+- **It refuses less, and not by guessing more.** Ten false refusals are gone and three new ones appeared. It also answered fewer questions that have no answer.
+- **It is still often wrong.** Of 39 questions with an answer, 6 got a refusal and 6 got a wrong or incomplete answer (0.1.0: 5). The worst one: a plant was repotted too early, which ends the guarantee, and the assistant promised a free replacement.
+- **It does not notice ambiguous questions.** Both versions failed all four.
+- **60 questions are few.** The direction is clear, the exact size of the gain is not.
+
+**All versions on the 40 older questions.** Each row adds one change to the row above. v7, v8 and v9 were tuned on these questions, so their numbers here are too good.
 
 | What changed | All right | Right answers | False refusals | Hostile text not repeated |
 |---|---|---|---|---|
@@ -42,16 +61,16 @@ There are many chats for documents. This one is about two things: refusing hones
 | v3: code checks quote, numbers, units and words | 22/40 | 10/25 | 13/25 | 5/5 |
 | v4: text that gives orders to an AI is removed | 22/40 | 10/25 | 13/25 | 5/5 |
 | v5: the model cites a sentence number, not a copied quote | 26/40 | 14/25 | 9/25 | 5/5 |
-| **v6: new prompt, "we do not offer this" is an answer** | **27/40** | **15/25** | **8/25** | **5/5** |
+| v6: new prompt, "we do not offer this" is an answer (0.1.0) | 27/40 | 15/25 | 8/25 | 5/5 |
+| v7: the model first notes what the passages say, then decides | 30/40 | 18/25 | 6/25 | 5/5 |
+| **v8: "the answer is no" has its own label (0.2.0)** | **31/40** | **19/25** | **5/25** | **5/5** |
+| v9: search by meaning only (not released) | 32/40 | 21/25 | 3/25 | 5/5 |
 
-What this says:
-
-- **The assistant is careful, not clever.** It refused 10 of 11 questions that need a refusal, but also 8 of 25 that have an answer.
-- **One question without an answer still got one** ("Can I bring my dog to the garden centre?"). The quote was real, but it did not answer the question.
-- **Hybrid search was not the best.** Search by meaning alone found every passage (recall@5 1.00), hybrid 0.96, words alone 0.86. The current version still uses hybrid, because it was chosen before this test. [More](docs/decisions/0003-hybrid-search-in-postgresql.md)
+- **v9 is not used**, because on all 60 older questions more of its answers cited a wrong passage (3 instead of 1). [Why the assistant refused, and what helped](docs/evaluation.md#why-the-assistant-refused-too-often)
+- **Hybrid search is not the best in our tests.** On the new questions, search by meaning alone found more of the passages too (recall@5 0.97, hybrid 0.95, words alone 0.78). [More](docs/decisions/0003-hybrid-search-in-postgresql.md)
 - **The filter (v4) changed no score here**, because the citation check already stopped the hostile text.
 
-[Full report](evals/reports/test.md) with every wrong answer. Repeat it on the recorded answers, after the start in [CONTRIBUTING.md](CONTRIBUTING.md):
+Reports with every wrong answer: [new questions](evals/reports/holdout.md), [older questions](evals/reports/test.md). Repeat them on the recorded answers, after the start in [CONTRIBUTING.md](CONTRIBUTING.md):
 
 ```sh
 docker compose -f compose.dev.yaml exec php php artisan eval:gate
@@ -90,11 +109,11 @@ In the demo, search over MCP uses only words, because search by meaning needs th
 ## Limitations
 
 - **CI cannot see changes in the model.** It plays back recorded answers. A live check is one command, but somebody has to run it.
-- **The question set is small** (40 test questions) and was written together with the documents. One question is 2.5 points. Real customers write in other ways.
+- **The question set is small** and made for an invented shop. AI agents wrote the questions and checked their labels. Real customers write in other ways. The 60 new questions are used up now: the next change needs new ones.
 - **No person has graded the answers yet.** Scores come from fixed rules, which can be too strict or too loose.
-- **A citation proves where a statement comes from, not that it is true** or that it answers the question. The check can miss a changed meaning, for example a lost "not". An answer can also leave out a condition: to one test question it said that shipping is free and did not mention the extra price of a large pot.
+- **A citation proves where a statement comes from, not that it is true** or that it answers the question. The check can miss a changed meaning, for example a lost "not". An answer can also leave out the condition that matters: asked if a 12-year-old can join a workshop, it said that visitors under 16 must come with an adult, and not that the minimum age is 14.
 - **The filter for hostile text is a list of patterns.** Other wording can pass it. False facts written like normal text are not detected at all.
-- **A small model refuses too often** and rarely notices that a question is ambiguous.
+- **A small model still refuses too often** (6 of 39 new questions with an answer) and rarely notices that a question is ambiguous.
 - Each question stands alone, there is no conversation memory. English only. Markdown only.
 - No login: the app listens only on your own computer. Do not publish it as it is.
 
