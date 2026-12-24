@@ -5,7 +5,7 @@
 - Hardware: Ollama 0.40.25 on a laptop graphics card, NVIDIA Quadro T2000 with 4 GB
 - Questions: 20
 
-This file is written by `php artisan eval:report`. The totals are small, so one question changes a result by several points.
+This file is written by `php artisan eval:report`. The totals are small, so one question changes a result by several points. Times also depend on how warm the laptop was, so do not compare versions by them.
 
 ## Search
 

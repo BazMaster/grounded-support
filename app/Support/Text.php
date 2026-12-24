@@ -60,13 +60,14 @@ final class Text
     }
 
     /**
-     * Units of time in the text, so that "30 days" and "30 years" are different.
+     * Units in the text, so that "30 days" and "30 years", or "12 percent" and "12 euros", are different.
      *
      * @return list<string>
      */
-    public static function timeUnits(string $text): array
+    public static function units(string $text): array
     {
-        preg_match_all('/(?<!\p{L})(minute|hour|day|week|month|year)s?(?!\p{L})/u', self::normalise($text), $matches);
+        $text = str_replace(['%', '€'], [' percent ', ' euro '], self::normalise($text));
+        preg_match_all('/(?<!\p{L})(minute|hour|day|week|month|year|percent|euro|cm|km|kg)s?(?!\p{L})/u', $text, $matches);
 
         return array_values(array_unique($matches[1]));
     }
