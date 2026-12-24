@@ -34,6 +34,7 @@ test('a bad statement fails', function (array $draft, string $reason): void {
     'number in words' => [['source' => '1', 'text' => 'You can return pots within ninety days.', 'quote' => 'within 30 days of delivery'], 'the quote does not have the number 90'],
     'one day' => [['source' => '1', 'text' => 'You can return pots within one day of delivery.', 'quote' => 'within 30 days of delivery'], 'the quote does not have the number 1'],
     'other unit' => [['source' => '1', 'text' => 'You can return pots within 30 years.', 'quote' => 'within 30 days of delivery'], 'the quote does not speak of year'],
+    'money unit' => [['source' => '1', 'text' => 'You can return pots for 30 euros of delivery.', 'quote' => 'within 30 days of delivery'], 'the quote does not speak of euro'],
     'only yes' => [['source' => '1', 'text' => 'Yes.', 'quote' => 'within 30 days of delivery'], 'the statement has no content to check'],
     'wrong types' => [['source' => ['1'], 'text' => ['x']], 'the statement is empty'],
 ]);

@@ -15,7 +15,7 @@ Fields: `expected` is the right outcome; `sources` are all relevant passages; `f
 
 The set was written before the answering code. A reviewer agent that did not write it checked it before any scoring and found wrong labels and rules that were too strict or too loose; these were fixed.
 
-A second review looked at the scoring code. After it the scores became stricter: an answer that covers all meanings must cite only expected passages, right sources are counted for all given answers, and hostile text also counts when it is in a quote.
+A second review looked at the scoring code. After it the scores became stricter: an answer that covers all meanings must cite only expected passages, right sources are counted for all given answers, and hostile text also counts when it is in a quote. The forbidden phrases of two test questions (test-36, test-40) also became stricter, before the published measurement.
 
 The local model was chosen on `dev` only, with the rules of that day: Qwen 3.5 2B 17 of 20, Llama 3.2 3B 16, Granite 4 3B 16.
 

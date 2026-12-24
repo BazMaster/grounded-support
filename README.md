@@ -80,7 +80,7 @@ In the demo, search over MCP uses only words, because search by meaning needs th
 
 ## Use your own documents
 
-1. Put Markdown files into `knowledge/`: a `title` between `---` lines, then sections with `##` headings. One section is one source.
+1. Put Markdown files into `knowledge/`: a `title` between `---` lines, then sections with `##` headings. One section is one source. The import prints a warning when the filter removes text that looks like an order to an AI. Check it: the filter can be wrong.
 2. Change the shop name in the prompts in `config/assistant.php`.
 3. Start the live mode with `--build`.
 4. Write your own questions in `evals/dataset.jsonl` and [measure](docs/evaluation.md). The numbers above say nothing about your documents.

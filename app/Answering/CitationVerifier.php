@@ -54,7 +54,7 @@ final class CitationVerifier
             return 'the quote does not have the number '.implode(', ', $newNumbers);
         }
 
-        $newUnits = array_diff(Text::timeUnits($text), Text::timeUnits($quote));
+        $newUnits = array_diff(Text::units($text), Text::units($quote));
 
         if ($newUnits !== []) {
             return 'the quote does not speak of '.implode(', ', $newUnits);
