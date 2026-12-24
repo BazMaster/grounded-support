@@ -15,13 +15,21 @@ const current = computed(() => report.value?.versions.find((version) => version.
 async function load() {
   error.value = ''
   try {
-    ;[report.value, history.value] = await Promise.all([getQuality(), getQualityHistory()])
+    report.value = await getQuality()
   } catch (reason) {
     if (reason instanceof ApiError && reason.status === 404) noReport.value = true
     else error.value = errorText(reason)
   }
 }
-onMounted(load)
+
+// The page is useful without the history, so its failure is not shown as an error.
+async function loadHistory() {
+  history.value = await getQualityHistory().catch(() => null)
+}
+onMounted(() => {
+  void load()
+  void loadHistory()
+})
 </script>
 
 <template>
@@ -57,7 +65,10 @@ onMounted(load)
       <RetrievalTable :results="report.retrieval" />
 
       <h2>The current version and the one released before it</h2>
-      <p>The first row says what changed.</p>
+      <p>
+        The first row says what changed. The current version also has the changes of the versions
+        between these two, see the last table.
+      </p>
       <VersionTable :versions="report.versions" />
 
       <h2>What {{ current?.version ?? 'the current version' }} still gets wrong</h2>

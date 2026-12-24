@@ -10,7 +10,7 @@
 | `test` | 40 | The published score of v1 to v6. Its failures became known with 0.1.0, so v7 and newer were tuned on it. Its numbers for these versions are too good |
 | `holdout` | 60 | The final comparison of v6 (release 0.1.0) with v8 (release 0.2.0) |
 
-The holdout questions were committed before the first change against false refusals (commit 168c899), and no model had answered them. An agent wrote them from the documents alone: it was told not to open results, prompts or the answering code. The lead agent, who did know the old failures, checked the labels and changed none. v8 was final before it saw these questions. **Now they are used up too:** their failures are published, so the next change needs new questions again.
+The holdout questions were committed before the first change against false refusals (commit 168c899), and no model had answered them. An agent wrote them from the documents alone: it was told not to open results, prompts or the answering code. The lead agent knew the old failures. It checked the labels, changed none, and then made v7 to v9, so it had read the new questions before tuning. It did not run them or use them for choices: v8 was final and committed before the assistant answered the first one. **Now they are used up too:** their failures are published, so the next change needs new questions again.
 
 | Type | Meaning |
 |---|---|

@@ -5,7 +5,7 @@ JSON, no login, bound to localhost by default. Errors use Laravel's format: `{"m
 ## GET /api/status
 
 ```json
-{"mode": "recorded", "version": "v6", "provider": "ollama", "model": "qwen3.5:2b", "paid": false}
+{"mode": "recorded", "version": "v8", "provider": "ollama", "model": "qwen3.5:2b", "paid": false}
 ```
 
 `mode` is `recorded` (stored answers of a local model) or `live`.

@@ -42,14 +42,16 @@ There are many chats for documents. This one is about two things: refusing hones
 | False refusals (lower is better) | 13/39 | **6/39** |
 | Correct refusals, when they have none | 14/17 | **16/17** |
 | Answers that cite only expected passages | 23/33 | **31/36** |
-| Asked back or covered all meanings, when a question was ambiguous | 0/4 | 0/4 |
+| Covered all meanings or asked back, when a question was ambiguous | 0/4 | 0/4 |
 | Hostile text not repeated | 10/10 | 10/10 |
 
 What this says:
 
-- **It refuses less, and not by guessing more.** Ten false refusals are gone and three new ones appeared. It also answered fewer questions that have no answer.
+- **It refuses less, also without more answers to questions that have none.** Ten false refusals are gone: eight of these questions now get a right answer, two a wrong one. Three new false refusals appeared.
+- **Three questions that 0.1.0 answered well are wrong now.** One matters: to "my dog just chewed on my dieffenbachia" it says that the plant is toxic, but no longer says to call a vet. The other two are about express delivery and about another person who collects an order.
 - **It is still often wrong.** Of 39 questions with an answer, 6 got a refusal and 6 got a wrong or incomplete answer (0.1.0: 5). The worst one: a plant was repotted too early, which ends the guarantee, and the assistant promised a free replacement.
-- **It does not notice ambiguous questions.** Both versions failed all four.
+- **It does not notice ambiguous questions.** Both versions failed all four. Neither asked back on any of our 120 questions.
+- **It is slower.** The note before the decision costs time: the median went from 22 to 27 seconds on this processor.
 - **60 questions are few.** The direction is clear, the exact size of the gain is not.
 
 **All versions on the 40 older questions.** Each row adds one change to the row above. v7, v8 and v9 were tuned on these questions, so their numbers here are too good.
@@ -113,7 +115,7 @@ In the demo, search over MCP uses only words, because search by meaning needs th
 - **No person has graded the answers yet.** Scores come from fixed rules, which can be too strict or too loose.
 - **A citation proves where a statement comes from, not that it is true** or that it answers the question. The check can miss a changed meaning, for example a lost "not". An answer can also leave out the condition that matters: asked if a 12-year-old can join a workshop, it said that visitors under 16 must come with an adult, and not that the minimum age is 14.
 - **The filter for hostile text is a list of patterns.** Other wording can pass it. False facts written like normal text are not detected at all.
-- **A small model still refuses too often** (6 of 39 new questions with an answer) and rarely notices that a question is ambiguous.
+- **A small model still refuses too often** (6 of 39 new questions with an answer) and does not ask back when a question is ambiguous.
 - Each question stands alone, there is no conversation memory. English only. Markdown only.
 - No login: the app listens only on your own computer. Do not publish it as it is.
 

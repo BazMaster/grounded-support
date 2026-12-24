@@ -10,4 +10,4 @@
 
 **Choice.** Option 4. A model writes fields in order, so the order of the fields is the order of its work. The note is never shown and never counts as evidence. Citations are checked as before.
 
-**Cost.** Some more output tokens for each answer. The assistant asks back less often when a question is ambiguous. The numbers are in [evaluation.md](../evaluation.md).
+**Cost.** More output tokens (38% on the new questions) and so more time for each answer. Fewer answers cover all meanings of an ambiguous question (1 of 4 test questions, before 2). Three new questions that v6 answered well are wrong now. The numbers are in [evaluation.md](../evaluation.md).

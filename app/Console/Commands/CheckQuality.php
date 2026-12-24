@@ -29,7 +29,14 @@ final class CheckQuality extends Command
                 $problems[] = "evals/reports/{$split}.json is not true any more. Run eval:report and look at the difference.";
             }
 
-            if (isset($limits[$split])) {
+            // Development questions have no limits. For the others, missing limits must not look like good quality.
+            if ($split === QuestionSet::DEVELOPMENT) {
+                continue;
+            }
+
+            if (! isset($limits[$split])) {
+                $problems[] = "evals/thresholds.json has no limits for {$split}.";
+            } else {
                 array_push($problems, ...array_map(fn (string $problem): string => "{$split}: {$problem}", $gate->problems($report, $limits[$split])));
             }
         }

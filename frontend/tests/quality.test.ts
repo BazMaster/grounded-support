@@ -93,6 +93,14 @@ it('shows the older questions apart and says that they were used for tuning', as
   expect(page.text()).toMatch(/77 questions.*tuned on these questions/)
 })
 
+it('still shows the report when the history is missing', async () => {
+  mockApi({ 'GET /api/quality': { body: report }, 'GET /api/quality?split=test': { status: 404 } })
+  const page = mount(QualityPage)
+  await settle()
+  expect(page.findAll('.versions')).toHaveLength(1)
+  expect(page.text()).not.toContain('There is no quality report yet')
+})
+
 it('says that there is no report yet', async () => {
   const page = await openPage({ status: 404 })
   expect(page.text()).toContain('There is no quality report yet')

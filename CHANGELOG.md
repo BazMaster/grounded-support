@@ -18,7 +18,8 @@ Fewer false refusals. On 60 new questions that were not used for tuning, the ass
 
 - The model first notes what the passages say and then decides, and "the answer is no" has its own label. Before, it often took "no" for "there is no answer". Citation checks are the same.
 - `GET /api/quality` gives the report on the new questions.
-- `evals/thresholds.json` has limits for two parts of the question set.
+- `evals/thresholds.json` has limits for two parts of the question set. One old limit is lower: ambiguous test questions handled well, from 2 to 1 of 4.
+- An answer takes longer: median 27 seconds instead of 22 on a laptop processor.
 - `handoffs:list` says that its times are in UTC, and prints a message instead of an empty table.
 
 ## [0.1.0] - 2026-12-24
