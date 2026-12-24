@@ -12,7 +12,6 @@ Fewer false refusals. On 60 new questions that were not used for tuning, the ass
 
 - 60 new evaluation questions, committed before the change, and a report that compares this release with 0.1.0 on them. The quality page shows it first.
 - `GET /api/quality?split=test` gives the history of all versions on the older questions.
-
 - `handoffs:list --date=YYYY-MM-DD` shows the handoffs of one day (UTC). Thanks to Pedro Joaquim ([pedro-joaquim244](https://github.com/pedro-joaquim244)) for this contribution in [#5](https://github.com/BazMaster/grounded-support/pull/5).
 
 ### Changed
