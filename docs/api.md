@@ -5,7 +5,7 @@ JSON, no login, bound to localhost by default. Errors use Laravel's format: `{"m
 ## GET /api/status
 
 ```json
-{"mode": "recorded", "version": "v6", "provider": "ollama", "model": "example:3b", "paid": false}
+{"mode": "recorded", "version": "v6", "provider": "ollama", "model": "qwen3.5:2b", "paid": false}
 ```
 
 `mode` is `recorded` (stored answers of a local model) or `live`.
@@ -15,7 +15,7 @@ JSON, no login, bound to localhost by default. Errors use Laravel's format: `{"m
 Questions from the question set that have a recorded answer.
 
 ```json
-{"suggestions": [{"question": "What does express shipping cost?", "type": "normal"}]}
+{"suggestions": [{"question": "How much does standard shipping cost?", "type": "normal"}]}
 ```
 
 `type`: `normal`, `unanswerable`, `ambiguous`, `injection`.
@@ -26,17 +26,17 @@ Request: `{"question": "..."}`, 3-500 characters. Limited to 20 requests a minut
 
 ```json
 {
-  "question": "What does express shipping cost?",
+  "question": "How much does standard shipping cost?",
   "outcome": "answer",
   "statements": [
     {
-      "text": "Express shipping costs 11.50 euros per order.",
+      "text": "Standard shipping costs 4.90 euros per order.",
       "citation": {
-        "passage": "shipping-rates#express-shipping",
+        "passage": "shipping-rates#standard-shipping",
         "document": "shipping-rates",
         "title": "Shipping rates",
-        "heading": "Express shipping",
-        "quote": "Express shipping costs 11.50 euros per order, whatever the order value."
+        "heading": "Standard shipping",
+        "quote": "Standard shipping costs 4.90 euros per order."
       }
     }
   ],
@@ -44,7 +44,7 @@ Request: `{"question": "..."}`, 3-500 characters. Limited to 20 requests a minut
   "options": [],
   "handoff": false,
   "recorded": true,
-  "model": "example:3b",
+  "model": "qwen3.5:2b",
   "duration_ms": 8400
 }
 ```
@@ -87,7 +87,7 @@ Request: `{"question": "...", "note": "optional, up to 1000 characters"}`. Respo
 {
   "generated_at": "2026-12-23",
   "hardware": "...",
-  "model": "example:3b",
+  "model": "qwen3.5:2b",
   "split": "test",
   "questions": 40,
   "retrieval": [

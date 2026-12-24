@@ -20,6 +20,8 @@ Open http://localhost:8140 and choose a question. The first build takes some min
 
 This quick demo plays **recorded answers of a local model**, and the page says so. Search, citation checks and refusals run for real. A question that was never recorded gets no invented answer. To ask anything you like, start the [live mode](#live-mode).
 
+If port 8140 is busy, put `APP_PORT=8141` into a file `.env`. To stop the demo and delete its data: `docker compose down -v`. Questions passed to a person are listed by `docker compose exec app php artisan handoffs:list`.
+
 ## What is different here
 
 There are many chats for documents. This one is about two things: refusing honestly and measuring quality.
@@ -63,9 +65,9 @@ A local model answers any question. Free, no key. Docker needs about 6 GB of mem
 docker compose -f compose.yaml -f compose.live.yaml up -d --wait
 ```
 
-On a CPU an answer can take from some seconds to more than a minute.
+On a CPU an answer can take from some seconds to more than a minute (14 and 24 seconds in our check on a laptop, 2026-12-24).
 
-**Paid provider (optional).** Copy `.env.example` to `.env`, set the provider, the key and `PAID_PROVIDER_ENABLED=true`. The app books the worst possible cost before each request and stops at `PAID_MONTHLY_LIMIT_USD`. This part was tested only against a fake server, never with the real API.
+**Paid provider (optional).** Copy `.env.example` to `.env`, set `ASSISTANT_PROVIDER=anthropic`, `ANTHROPIC_API_KEY` and `PAID_PROVIDER_ENABLED=true`. The app books the worst possible cost before each request and stops at `PAID_MONTHLY_LIMIT_USD`. This part was tested only against a fake server, never with the real API.
 
 ## Use it from Claude, Codex and other MCP clients
 
@@ -81,7 +83,7 @@ In the demo, search over MCP uses only words, because search by meaning needs th
 ## Use your own documents
 
 1. Put Markdown files into `knowledge/`: a `title` between `---` lines, then sections with `##` headings. One section is one source. The import prints a warning when the filter removes text that looks like an order to an AI. Check it: the filter can be wrong.
-2. Change the shop name in the prompts in `config/assistant.php`.
+2. Change the shop name in the prompts in `config/assistant.php` and in the header in `frontend/src/App.vue`.
 3. Start the live mode with `--build`.
 4. Write your own questions in `evals/dataset.jsonl` and [measure](docs/evaluation.md). The numbers above say nothing about your documents.
 
