@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { Answer, PassageLink, Suggestion } from '../api'
 import { seconds } from '../format'
 import HandoffForm from './HandoffForm.vue'
@@ -21,6 +21,30 @@ const numbered = computed(() =>
 const otherQuestions = computed(() =>
   props.suggestions.filter((suggestion) => suggestion.type === 'normal').slice(0, 3),
 )
+
+const copyStatus = ref('')
+
+async function copyAnswer() {
+  copyStatus.value = ''
+  const statements = numbered.value.map((statement) => `${statement.text} [${statement.number}]`)
+  const sources = new Map<number, string>()
+  for (const statement of numbered.value) {
+    sources.set(statement.number, `${statement.citation.title}: ${statement.citation.heading}`)
+  }
+  const text = [
+    ...statements,
+    '',
+    'Sources',
+    ...Array.from(sources, ([number, title]) => `[${number}] ${title}`),
+  ].join('\n')
+
+  try {
+    await navigator.clipboard.writeText(text)
+    copyStatus.value = 'Answer copied.'
+  } catch {
+    copyStatus.value = 'Could not copy the answer.'
+  }
+}
 </script>
 
 <template>
@@ -69,6 +93,11 @@ const otherQuestions = computed(() =>
       </ul>
     </div>
   </template>
+
+  <div v-if="answer.outcome === 'answer'">
+    <button type="button" class="copy" @click="copyAnswer">Copy</button>
+    <span role="status">{{ copyStatus }}</span>
+  </div>
 
   <HandoffForm v-if="answer.handoff" :question="answer.question" />
 
