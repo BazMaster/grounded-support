@@ -4,6 +4,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Copy an answer with its numbered source titles and headings.
+
 ## [0.2.0] - 2026-12-24
 
 Fewer false refusals. On 60 new questions that were not used for tuning, the assistant refused 6 of 39 questions that have an answer (0.1.0: 13), and answered 1 of 17 that have none (0.1.0: 3). Local model Qwen 3.5 2B.
