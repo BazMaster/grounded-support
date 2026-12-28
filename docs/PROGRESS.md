@@ -8,6 +8,7 @@
 - Two independent reviews: no serious finding is open.
 - Main scenario checked in a real browser on the demo. Live mode checked in Docker on a CPU with two new questions: 24 and 14 seconds. One answer was right, one had a real source that did not fully fit the question.
 - Clean start by the README, done by an agent that did not know the project.
+- Imports warn about files without second level headings and split long unheaded text into overview passages. PHP tests, style, static analysis, import and the recorded quality gate passed with PHP 8.4 and PostgreSQL 18 with pgvector.
 
 ## Not verified
 

@@ -19,6 +19,10 @@ final class ImportKnowledge extends Command
 
         $this->components->info("Imported {$result['documents']} documents and {$result['passages']} passages.");
 
+        foreach ($result['unheaded'] as $file) {
+            $this->components->warn("{$file} has no ## headings. Add headings to improve source citations.");
+        }
+
         foreach ($result['removed'] as $passage => $text) {
             $this->components->warn("Kept away from the model in {$passage}: {$text}");
         }
