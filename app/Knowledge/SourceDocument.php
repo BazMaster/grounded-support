@@ -13,5 +13,6 @@ final readonly class SourceDocument
         public string $title,
         public ?string $note,
         public array $sections,
+        public ?string $unheadedText,
     ) {}
 }

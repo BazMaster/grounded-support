@@ -27,7 +27,15 @@ final class MarkdownReader
         $meta = $this->frontMatter($parts[1]);
         $title = $meta['title'] ?? throw new InvalidArgumentException("Document {$slug} has no title.");
 
-        return new SourceDocument($slug, $title, $meta['note'] ?? null, $this->sections($slug, $parts[2]));
+        $hasHeadings = preg_match('/^## /m', $parts[2]) === 1;
+
+        return new SourceDocument(
+            $slug,
+            $title,
+            $meta['note'] ?? null,
+            $hasHeadings ? $this->sections($slug, $parts[2]) : [],
+            $hasHeadings ? null : trim((string) preg_replace('/\s+/', ' ', $parts[2])),
+        );
     }
 
     /** @return array<string, string> */
@@ -72,5 +80,32 @@ final class MarkdownReader
         }
 
         return array_values($sections);
+    }
+
+    /** @return list<Section> */
+    public function overviewSections(string $slug, string $body): array
+    {
+        $content = trim((string) preg_replace('/\s+/', ' ', $body));
+        $sections = [];
+
+        while ($content !== '') {
+            $length = mb_strlen($content);
+            $cut = min($length, self::MAX_SECTION_LENGTH);
+
+            if ($length > $cut) {
+                $space = mb_strrpos(mb_substr($content, 0, $cut + 1), ' ');
+                if ($space !== false && $space > 0) {
+                    $cut = $space;
+                }
+            }
+
+            $number = count($sections) + 1;
+            $heading = $number === 1 ? 'Overview' : "Overview {$number}";
+            $key = $slug.'#'.Str::slug($heading);
+            $sections[] = new Section($key, $heading, trim(mb_substr($content, 0, $cut)));
+            $content = ltrim(mb_substr($content, $cut));
+        }
+
+        return $sections;
     }
 }

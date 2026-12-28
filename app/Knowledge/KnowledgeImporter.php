@@ -20,7 +20,7 @@ final readonly class KnowledgeImporter
 
     /**
      * @param  bool  $withRaw  also keep an unfiltered copy, which only the evaluation of old versions needs
-     * @return array{documents: int, passages: int, removed: array<string, string>} removed text by passage key
+     * @return array{documents: int, passages: int, removed: array<string, string>, unheaded: list<string>} removed text by passage key and files without headings
      */
     public function import(string $folder, bool $withRaw = false): array
     {
@@ -60,6 +60,10 @@ final readonly class KnowledgeImporter
             'documents' => count($documents),
             'passages' => count($clean),
             'removed' => array_filter(array_column($clean, 'removed', 'key')),
+            'unheaded' => array_values(array_map(
+                fn (SourceDocument $document): string => $document->slug.'.md',
+                array_filter($documents, fn (SourceDocument $document): bool => $document->unheadedText !== null),
+            )),
         ];
     }
 
@@ -67,16 +71,30 @@ final readonly class KnowledgeImporter
     private function rows(SourceDocument $document, bool $withRaw): array
     {
         $rows = [];
+        $cleanSections = $document->sections;
+        $rawSections = $withRaw ? $document->sections : [];
+        $removedOverview = null;
 
-        foreach ($document->sections as $position => $section) {
+        if ($document->unheadedText !== null) {
+            // Filter the whole document before splitting it, so removed text cannot
+            // reappear in a later passage. The evaluation corpus keeps the raw text.
+            [$kept, $removedOverview] = $this->filter->split($document->unheadedText);
+            $cleanSections = $this->reader->overviewSections($document->slug, $kept);
+            if ($cleanSections === [] && $removedOverview !== null) {
+                $cleanSections = [new Section($document->slug.'#overview', 'Overview', '')];
+            }
+            $rawSections = $withRaw ? $this->reader->overviewSections($document->slug, $document->unheadedText) : [];
+        }
+
+        for ($position = 0; $position < max(count($cleanSections), count($rawSections)); $position++) {
+            $section = $cleanSections[$position] ?? $rawSections[$position];
+
             // Titles and headings also go to the model. They are too short to cut, so the import stops.
             foreach ([$document->title, $section->heading] as $heading) {
                 if ($this->filter->looksLikeInstruction($heading)) {
                     throw new RuntimeException("A heading in {$document->slug} looks like an instruction to an AI: {$heading}");
                 }
             }
-
-            [$kept, $removed] = $this->filter->split($section->content);
 
             $row = [
                 'slug' => $document->slug,
@@ -85,10 +103,16 @@ final readonly class KnowledgeImporter
                 'position' => $position,
                 'heading' => $section->heading,
             ];
-            $rows[] = [...$row, 'corpus' => Corpus::Clean, 'content' => $kept, 'removed' => $removed];
 
-            if ($withRaw) {
-                $rows[] = [...$row, 'corpus' => Corpus::Raw, 'content' => $section->content, 'removed' => null];
+            if (isset($cleanSections[$position])) {
+                [$kept, $removed] = $document->unheadedText === null
+                    ? $this->filter->split($section->content)
+                    : [$section->content, $position === count($cleanSections) - 1 ? $removedOverview : null];
+                $rows[] = [...$row, 'corpus' => Corpus::Clean, 'content' => $kept, 'removed' => $removed];
+            }
+
+            if (isset($rawSections[$position])) {
+                $rows[] = [...$row, 'corpus' => Corpus::Raw, 'content' => $rawSections[$position]->content, 'removed' => null];
             }
         }
 
